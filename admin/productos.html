@@ -6,6 +6,8 @@
     <title>Productos - Administración Vajillas y Chaskas</title>
     <!-- Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Estilos Globales del Panel Admin -->
+    <link href="css/admin-style.css" rel="stylesheet">
     <script src="js/auth-guard.js"></script>
 </head>
 <body class="bg-light">
@@ -13,7 +15,13 @@
         <div class="row">
             <!-- Menú Lateral -->
             <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse text-white min-vh-100 p-3">
-                <h4 class="text-warning mb-4">🏺 Chaskas Admin</h4>
+                <!-- Identidad Corporativa -->
+                <div class="text-center py-3 border-bottom border-secondary mb-3">
+                    <div class="logo-chaskas" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></div>
+                    <h6 class="text-warning fw-bold mb-0">Vajillas y Chaskas</h6>
+                    <small class="text-light opacity-75">Panel Administrativo</small>
+                </div>
+
                 <ul class="nav flex-column gap-2">
                     <li class="nav-item"><a href="dashboard.html" class="nav-link text-white">📊 Dashboard</a></li>
                     <li class="nav-item"><a href="pedidos.html" class="nav-link text-white">📦 Pedidos</a></li>

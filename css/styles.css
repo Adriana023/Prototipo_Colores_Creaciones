@@ -99,3 +99,19 @@ body {
 .extra-small {
     font-size: 0.75rem;
 }
+
+/* ==========================================
+   LOGO ENCABEZADO TIENDA PÚBLICA
+   ========================================== */
+.logo-chaskas-nav {
+    display: inline-block;
+    width: 44px;
+    height: 44px;
+    background-color: #ffffff;
+    background-image: url("../assets/Logo_coloresycreaciones.jpeg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
