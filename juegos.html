@@ -25,9 +25,12 @@
     <header class="border-bottom py-2 bg-white sticky-top">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
             <!-- Logo -->
-            <a href="Index.html" class="d-flex align-items-center mb-2 mb-md-0 text-decoration-none">
-                <span class="fs-4 text-warning me-2">🏺</span>
-                <span class="fw-bold fs-5 text-dark">Vajillas y Chaskas</span>
+            <a href="Index.html" class="d-flex align-items-center gap-2 mb-2 mb-md-0 text-decoration-none">
+                <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
+                <div class="lh-1">
+                    <span class="fw-bold fs-5 text-dark d-block" data-empresa="nombre">Vajillas y Chaskas</span>
+                    <small class="text-muted fw-semibold" style="font-size: 0.75rem;" data-empresa="marcaSecundaria">Colores y Creaciones</small>
+                </div>
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
@@ -57,7 +60,7 @@
 
     <!-- Encabezado de la Sección -->
     <section class="container my-4">
-        <span class="text-muted small text-uppercase">JUEGOS DE MESA</span>
+        <span class="text-muted small text-uppercase">JUEGOS DE MESA · <span data-empresa="marcaSecundaria">Colores y Creaciones</span></span>
         <h1 class="display-6 fw-bold text-dark mt-1">Hay sitio para todos.</h1>
         <p class="text-muted">Juegos para cenas en familia y reuniones. Bajo estándares de calidad y esmaltados únicos.</p>
 
@@ -68,7 +71,7 @@
                 <h3 class="fw-bold text-dark mb-2">Distintos enfoques. La misma mesa.</h3>
                 <p class="text-dark small mb-0">Sets diseñados para que cada persona en la mesa comparta una experiencia visual y táctil única sin perder la armonía.</p>
             </div>
-            <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=500&q=80" alt="Juegos de vajilla" class="rounded shadow-sm img-fluid object-fit-cover" style="height: 140px; width: 240px;">
+            <img src="assets/Catalogo/vajilla_juego.png" alt="Juegos de vajilla" class="rounded shadow-sm img-fluid object-fit-cover" style="height: 140px; width: 240px;" onerror="this.onerror=null; this.src='assets/Catalogo/juego_vajilla.png';">
         </div>
 
         <!-- Filtros rápidos de juegos -->
@@ -89,9 +92,15 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5 class="fw-bold mb-3">🏺 Vajillas y Chaskas</h5>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
+                        <div class="lh-1">
+                            <h5 class="fw-bold mb-1" data-empresa="nombre">Vajillas y Chaskas</h5>
+                            <small class="text-warning fw-semibold" data-empresa="marcaSecundaria">Colores y Creaciones</small>
+                        </div>
+                    </div>
                     <p class="text-white-50 small">Piezas de cerámica utilitaria y decorativa hechas a mano con dedicación en cada detalle para tu hogar.</p>
-                    <p class="text-white-50 small mb-0">&copy; 2026 Todos los derechos reservados.</p>
+                    <p class="text-white-50 small mb-0">&copy; 2026 <span data-empresa="marcaSecundaria">Colores y Creaciones</span>. Todos los derechos reservados.</p>
                 </div>
                 <div class="col-md-2">
                     <h6 class="fw-bold text-warning mb-3">Navegación</h6>
@@ -105,9 +114,9 @@
                 <div class="col-md-3">
                     <h6 class="fw-bold text-warning mb-3">Contacto</h6>
                     <ul class="list-unstyled small text-white-50">
-                        <li>📍 Av. Artesanos 450, Lima</li>
-                        <li>📞 +51 987 654 321</li>
-                        <li>✉️ hola@vajillaychaskas.com</li>
+                        <li>📍 <span data-empresa="direccion">Av. Artesanos 450, Lima</span></li>
+                        <li>📞 <span data-empresa="telefono">+51 987 654 321</span></li>
+                        <li>✉️ <span data-empresa="correo">hola@vajillaychaskas.com</span></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
@@ -125,13 +134,16 @@
     <!-- Script principal de lógica -->
     <script src="js/main.js"></script>
 
-    <!-- Inicialización de productos para la página de juegos -->
+    <!-- Inicialización de productos y datos de empresa para la página de juegos -->
     <script>
-        window.onload = function() {
-            if (typeof cargarProductosTienda === 'function') {
-                cargarProductosTienda('gridProductosJuegos');
+        window.addEventListener("load", function () {
+            if (typeof aplicarDatosEmpresa === "function") {
+                aplicarDatosEmpresa();
             }
-        };
+            if (typeof cargarProductosTienda === "function") {
+                cargarProductosTienda("gridProductosJuegos");
+            }
+        });
     </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>

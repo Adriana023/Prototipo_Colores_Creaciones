@@ -2,8 +2,80 @@
    LÓGICA PRINCIPAL - COLORES Y CREACIONES
    ========================================== */
 
+const DATOS_EMPRESA_DEFAULT = {
+    nombreComercial: "Colores & Creaciones",
+    razonSocial: "Marino Lulayco - Cerámica Utilitaria",
+    direccion: "Av. Artesanos 450, Lima",
+    telefono: "+51 959 469 543",
+    correo: "lulaycodilas@yahoo.com"
+};
+
+const IMAGENES_CATALOGO_DEFAULT = {
+    plato: "assets/Catalogo/plato_artesanal.png",
+    juego: "assets/Catalogo/juego_vajilla.png",
+    vajilla: "assets/Catalogo/vajilla_juego.png"
+};
+
+function obtenerDatosEmpresa() {
+    return JSON.parse(localStorage.getItem("datosEmpresaColores&Creaciones")) || DATOS_EMPRESA_DEFAULT;
+}
+
+function guardarDatosEmpresa(nuevosDatos) {
+    const actual = obtenerDatosEmpresa();
+    const actualizado = { ...actual, ...nuevosDatos };
+    localStorage.setItem("datosEmpresaColores&Creaciones", JSON.stringify(actualizado));
+    aplicarDatosEmpresa();
+}
+
+function aplicarDatosEmpresa() {
+    const data = obtenerDatosEmpresa();
+
+    document.querySelectorAll("[data-empresa='nombre']").forEach(el => {
+        el.textContent = data.nombreComercial;
+    });
+    document.querySelectorAll("[data-empresa='razon']").forEach(el => {
+        el.textContent = data.razonSocial;
+    });
+    document.querySelectorAll("[data-empresa='direccion']").forEach(el => {
+        el.textContent = data.direccion;
+    });
+    document.querySelectorAll("[data-empresa='telefono']").forEach(el => {
+        el.textContent = data.telefono;
+    });
+    document.querySelectorAll("[data-empresa='correo']").forEach(el => {
+        el.textContent = data.correo;
+    });
+}
+
+function obtenerImagenCatalogo(producto) {
+    if (producto && typeof producto.imagen === "string" && producto.imagen.trim() !== "") {
+        const imgTrim = producto.imagen.trim();
+        // Si es una imagen subida en base64 o una URL/ruta explícita de assets/Catalogo, la respetamos
+        if (
+            imgTrim.startsWith("data:image") ||
+            imgTrim.startsWith("http") ||
+            imgTrim.includes("assets/Catalogo/")
+        ) {
+            return imgTrim;
+        }
+    }
+
+    const texto = `${producto?.nombre || ""} ${producto?.categoria || ""}`.toLowerCase();
+    if (texto.includes("juego") || texto.includes("dúo") || texto.includes("duo") || texto.includes("set")) {
+        return IMAGENES_CATALOGO_DEFAULT.juego;
+    }
+    if (texto.includes("vajilla") || texto.includes("mesa") || texto.includes("familiar")) {
+        return IMAGENES_CATALOGO_DEFAULT.vajilla;
+    }
+    return IMAGENES_CATALOGO_DEFAULT.plato;
+}
+
 document.addEventListener("DOMContentLoaded", function () {
-    
+    const empresaActual = obtenerDatosEmpresa();
+
+    // 0. Aplicar nombre, dirección y datos de contacto en las vistas que tengan data-empresa
+    aplicarDatosEmpresa();
+
     // 1. Cargar productos sincronizados si existe el contenedor
     if (document.getElementById("gridProductosIndex")) {
         cargarProductosTienda("gridProductosIndex");
@@ -23,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const method = this.getAttribute("data-method");
                 if (method === "yape") {
-                    paymentBox.innerHTML = "📲 Escanea el código QR de Yape/Plin al número <strong>+51 987 654 321</strong> a nombre de Vajillas y Chaskas.";
+                    paymentBox.innerHTML = `📲 Escanea el código QR de Yape/Plin al número <strong>${empresaActual.telefono}</strong> a nombre de ${empresaActual.nombreComercial}.`;
                 } else if (method === "tarjeta") {
                     paymentBox.innerHTML = "💳 Ingresa los datos de tu tarjeta de crédito o débito de forma segura (Visa, Mastercard, Amex).";
                 } else if (method === "transferencia") {
@@ -61,7 +133,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 confirmationBox.innerHTML = `
                     <div class="alert alert-success shadow-sm p-3 mt-3">
                         <h5 class="alert-heading fw-bold">🎉 ¡Pago y Pedido Activado y Aceptado!</h5>
-                        <p class="mb-1 small">Estimado/a <strong>${nombre}</strong>, tu orden se ha procesado exitosamente.</p>
+                        <p class="mb-1 small">Estimado/a <strong>${nombre}</strong>, tu orden en <strong>${empresaActual.nombreComercial}</strong> se ha procesado exitosamente.</p>
                         <hr class="my-2">
                         <p class="mb-0 extra-small text-muted">Hemos enviado los detalles de seguimiento a: <strong>${correo}</strong>.</p>
                     </div>
@@ -78,8 +150,9 @@ function cargarProductosTienda(contenedorId) {
     if (!contenedor) return;
 
     let productos = JSON.parse(localStorage.getItem('listaProductosAdmin')) || [
-        { nombre: "Plato Llano Artesanal", categoria: "Vajilla Unitaria", precio: "45.00", stock: 10, imagen: "assets/plato.jpg" },
-        { nombre: "Juego Dúo Azul Cobalto", categoria: "Juegos", precio: "240.00", stock: 5, imagen: "assets/juego-duo.jpg" }
+        { nombre: "Plato Llano Artesanal", categoria: "Vajilla Unitaria", precio: "45.00", stock: 10, imagen: "assets/Catalogo/plato_artesanal.png" },
+        { nombre: "Juego Dúo Azul Cobalto", categoria: "Juegos", precio: "240.00", stock: 5, imagen: "assets/Catalogo/juego_vajilla.png" },
+        { nombre: "Juego de Vajilla Familiar", categoria: "Vajillas", precio: "380.00", stock: 6, imagen: "assets/Catalogo/vajilla_juego.png" }
     ];
 
     contenedor.innerHTML = '';
@@ -99,14 +172,14 @@ function cargarProductosTienda(contenedorId) {
         const col = document.createElement('div');
         col.className = 'col-md-3 mb-4';
         
-        const rutaImagen = prod.imagen ? prod.imagen : 'assets/placeholder.jpg';
+        const rutaImagen = obtenerImagenCatalogo(prod);
         const precioNum = parseFloat(prod.precio || 0).toFixed(2);
         const stockActual = prod.stock !== undefined ? parseInt(prod.stock) : 10;
         const estaAgotado = stockActual <= 0;
 
         col.innerHTML = `
             <div class="card border-0 shadow-sm h-100">
-                <img src="${rutaImagen}" class="card-img-top object-fit-cover" style="height: 180px;" alt="${prod.nombre}" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x200?text=Vajilla+Artesanal';">
+                <img src="${rutaImagen}" class="card-img-top object-fit-cover" style="height: 180px;" alt="${prod.nombre}" onerror="this.onerror=null; this.src='assets/Catalogo/plato_artesanal.png';">
                 <div class="card-body text-center p-3 d-flex flex-column justify-content-between">
                     <div>
                         <h5 class="card-title fw-bold fs-6 mt-1">${prod.nombre}</h5>

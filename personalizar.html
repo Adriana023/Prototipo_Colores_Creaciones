@@ -35,7 +35,7 @@
     <!-- Topbar Azul Oscuro Superior -->
     <div class="bg-custom-navy text-white py-1 px-3 small d-flex justify-content-between align-items-center">
         <div>
-            <span class="opacity-75">Taller de Colores y Creaciones · Piezas hechas con amor en Perú</span>
+            <span class="opacity-75">Taller de <span data-empresa="marcaSecundaria">Colores y Creaciones</span> · Piezas hechas con amor en Perú</span>
         </div>
         <div class="d-flex gap-3 extra-small">
             <a href="talleres.html" class="text-white-50 text-decoration-none">Horarios y talleres de cerámica &rarr;</a>
@@ -47,11 +47,11 @@
     <header class="border-bottom py-2 bg-white sticky-top">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center py-1">
             <!-- Logo con Subtítulo -->
-            <a href="Index.html" class="d-flex align-items-center mb-2 mb-md-0 text-decoration-none">
-                <span class="fs-3 text-warning me-2">🏺</span>
-                <div>
-                    <span class="fw-bold fs-5 text-dark d-block lh-1">Colores y Creaciones</span>
-                    <span class="text-muted extra-small">VAJILLAS Y CERÁMICA</span>
+            <a href="Index.html" class="d-flex align-items-center gap-2 mb-2 mb-md-0 text-decoration-none">
+                <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
+                <div class="lh-1">
+                    <span class="fw-bold fs-5 text-dark d-block" data-empresa="nombre">Vajillas y Chaskas</span>
+                    <span class="text-muted extra-small fw-semibold" data-empresa="marcaSecundaria">Colores y Creaciones</span>
                 </div>
             </a>
             
@@ -83,7 +83,7 @@
 
     <!-- Sección de Personalización -->
     <section class="container my-4">
-        <span class="text-muted small text-uppercase">PERSONALIZACIÓN</span>
+        <span class="text-muted small text-uppercase">PERSONALIZACIÓN · <span data-empresa="marcaSecundaria">Colores y Creaciones</span></span>
         <h1 class="display-6 fw-bold text-dark mt-1">Tu mesa, a tu manera.</h1>
         <p class="text-muted">Elige cada detalle, desde el formato hasta los esmaltes, para crear tus piezas artesanales a medida.</p>
 
@@ -243,7 +243,7 @@
             <div class="col-md-4">
                 <div class="p-3 border rounded bg-light">
                     <h6 class="fw-bold text-dark mb-1">Soporte directo por WhatsApp</h6>
-                    <p class="text-muted small mb-0">Asesoría directa durante el proceso de modelado.</p>
+                    <p class="text-muted small mb-0">Asesoría directa durante el proceso de modelado (<span data-empresa="telefono">+51 987 654 321</span>).</p>
                 </div>
             </div>
         </div>
@@ -254,11 +254,14 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="fs-4 text-warning me-2">🏺</span>
-                        <h5 class="fw-bold mb-0">Colores y Creaciones</h5>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
+                        <div class="lh-1">
+                            <h5 class="fw-bold mb-1" data-empresa="nombre">Vajillas y Chaskas</h5>
+                            <small class="text-warning fw-semibold" data-empresa="marcaSecundaria">Colores y Creaciones</small>
+                        </div>
                     </div>
-                    <p class="text-white-50 extra-small">La propuesta de Colores y Creaciones une las vajillas artesanales y experiencias alrededor de la cerámica.</p>
+                    <p class="text-white-50 extra-small">La propuesta de <span data-empresa="marcaSecundaria">Colores y Creaciones</span> une las vajillas artesanales y experiencias alrededor de la cerámica.</p>
                     <a href="contacto.html" class="text-warning extra-small text-decoration-none">¿Dudas? Escríbenos directamente &rarr;</a>
                 </div>
                 <div class="col-md-2">
@@ -282,16 +285,16 @@
                 <div class="col-md-3">
                     <h6 class="fw-bold text-warning small mb-3">Atención al cliente</h6>
                     <ul class="list-unstyled extra-small text-white-50">
-                        <li class="mb-1">📍 Ubicación por confirmar en Perú</li>
-                        <li class="mb-1">💬 WhatsApp: +51 987 654 321</li>
-                        <li class="mb-1">✉️ Correo: hola@coloresycreaciones.com</li>
+                        <li class="mb-1">📍 <span data-empresa="direccion">Av. Artesanos 450, Lima</span></li>
+                        <li class="mb-1">💬 WhatsApp: <span data-empresa="telefono">+51 987 654 321</span></li>
+                        <li class="mb-1">✉️ Correo: <span data-empresa="correo">hola@coloresycreaciones.com</span></li>
                         <li class="mt-2"><a href="admin/login.html" class="btn btn-outline-warning btn-sm extra-small">Acceso Admin</a></li>
                     </ul>
                 </div>
             </div>
             
             <div class="border-top border-secondary mt-4 pt-3 d-flex justify-content-between flex-wrap extra-small text-white-50">
-                <p class="mb-0">&copy; 2026 Colores y Creaciones - Todos los derechos reservados.</p>
+                <p class="mb-0">&copy; 2026 <span data-empresa="marcaSecundaria">Colores y Creaciones</span> - Todos los derechos reservados.</p>
                 <p class="mb-0">Política de privacidad · Términos del servicio</p>
             </div>
         </div>
@@ -302,6 +305,13 @@
 
     <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof aplicarDatosEmpresa === "function") {
+                aplicarDatosEmpresa();
+            }
+        });
+    </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>
 </html>

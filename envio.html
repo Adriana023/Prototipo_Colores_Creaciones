@@ -35,9 +35,12 @@
     <header class="border-bottom py-2 bg-white sticky-top">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
             <!-- Logo -->
-            <a href="Index.html" class="d-flex align-items-center mb-2 mb-md-0 text-decoration-none">
-                <span class="fs-4 text-warning me-2">🏺</span>
-                <span class="fw-bold fs-5 text-dark">Vajillas y Chaskas</span>
+            <a href="Index.html" class="d-flex align-items-center gap-2 mb-2 mb-md-0 text-decoration-none">
+                <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
+                <div class="lh-1">
+                    <span class="fw-bold fs-5 text-dark d-block" data-empresa="nombre">Vajillas y Chaskas</span>
+                    <small class="text-muted fw-semibold" style="font-size: 0.75rem;" data-empresa="marcaSecundaria">Colores y Creaciones</small>
+                </div>
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
@@ -92,7 +95,7 @@
                                     <span class="fs-4 me-2">🏪</span>
                                     <h6 class="fw-bold mb-0 text-dark">Recojo en taller</h6>
                                 </div>
-                                <p class="text-muted small mb-2">Recoge sin costo directamente en nuestra sede de talleres.</p>
+                                <p class="text-muted small mb-2">Recoge sin costo directamente en nuestra sede (<span data-empresa="direccion">Av. Artesanos 450, Lima</span>).</p>
                                 <span class="fw-bold text-dark small">Gratis</span>
                                 <small class="text-muted">Listo en 24-48 horas</small>
                             </div>
@@ -194,7 +197,7 @@
                         </div>
 
                         <div id="payment-details-box" class="p-3 bg-white border rounded small text-muted mb-3">
-                            📲 Escanea el código QR de Yape/Plin al número <strong>+51 987 654 321</strong> a nombre de Vajillas y Chaskas.
+                            📲 Escanea el código QR de Yape/Plin al número <strong>+51 987 654 321</strong> a nombre de <span data-empresa="marcaSecundaria">Colores y Creaciones</span>.
                         </div>
 
                         <!-- Checkbox y botón de activar y aceptar -->
@@ -271,9 +274,15 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5 class="fw-bold mb-3">🏺 Vajillas y Chaskas</h5>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
+                        <div class="lh-1">
+                            <h5 class="fw-bold mb-1" data-empresa="nombre">Vajillas y Chaskas</h5>
+                            <small class="text-warning fw-semibold" data-empresa="marcaSecundaria">Colores y Creaciones</small>
+                        </div>
+                    </div>
                     <p class="text-white-50 small">Piezas de cerámica utilitaria y decorativa hechas a mano con dedicación en cada detalle para tu hogar.</p>
-                    <p class="text-white-50 small mb-0">&copy; 2026 Todos los derechos reservados.</p>
+                    <p class="text-white-50 small mb-0">&copy; 2026 <span data-empresa="marcaSecundaria">Colores y Creaciones</span>. Todos los derechos reservados.</p>
                 </div>
                 <div class="col-md-2">
                     <h6 class="fw-bold text-warning mb-3">Navegación</h6>
@@ -288,9 +297,9 @@
                 <div class="col-md-3">
                     <h6 class="fw-bold text-warning mb-3">Contacto</h6>
                     <ul class="list-unstyled small text-white-50">
-                        <li>📍 Av. Artesanos 450, Lima</li>
-                        <li>📞 +51 987 654 321</li>
-                        <li>✉️ hola@vajillaychaskas.com</li>
+                        <li>📍 <span data-empresa="direccion">Av. Artesanos 450, Lima</span></li>
+                        <li>📞 <span data-empresa="telefono">+51 987 654 321</span></li>
+                        <li>✉️ <span data-empresa="correo">hola@vajillaychaskas.com</span></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
@@ -308,9 +317,23 @@
     <!-- Script de interacción, validación, métodos de pago y mensaje de confirmación -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            const empresa = typeof obtenerDatosEmpresa === "function" ? obtenerDatosEmpresa() : {
+                nombreComercial: "Vajillas y Chaskas",
+                marcaSecundaria: "Colores y Creaciones",
+                telefono: "+51 987 654 321"
+            };
+
+            if (typeof aplicarDatosEmpresa === "function") {
+                aplicarDatosEmpresa();
+            }
+
             // Lógica para alternar métodos de pago
             const paymentCards = document.querySelectorAll(".payment-method-card");
             const paymentBox = document.getElementById("payment-details-box");
+
+            if (paymentBox && empresa) {
+                paymentBox.innerHTML = `📲 Escanea el código QR de Yape/Plin al número <strong>${empresa.telefono}</strong> a nombre de <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong>.`;
+            }
 
             paymentCards.forEach(card => {
                 card.addEventListener("click", function () {
@@ -319,7 +342,7 @@
 
                     const method = this.getAttribute("data-method");
                     if (method === "yape") {
-                        paymentBox.innerHTML = "📲 Escanea el código QR de Yape/Plin al número <strong>+51 987 654 321</strong> a nombre de Vajillas y Chaskas.";
+                        paymentBox.innerHTML = `📲 Escanea el código QR de Yape/Plin al número <strong>${empresa.telefono}</strong> a nombre de <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong>.`;
                     } else if (method === "tarjeta") {
                         paymentBox.innerHTML = "💳 Ingresa los datos de tu tarjeta de crédito o débito de forma segura (Visa, Mastercard, Amex).";
                     } else if (method === "transferencia") {
@@ -355,7 +378,7 @@
                     confirmationBox.innerHTML = `
                         <div class="alert alert-success shadow-sm p-3 mt-3">
                             <h5 class="alert-heading fw-bold">🎉 ¡Pago y Pedido Activado y Aceptado!</h5>
-                            <p class="mb-1 small">Estimado/a <strong>${nombre}</strong>, tu orden por <strong>S/ 332.00</strong> ha sido activada y aceptada exitosamente.</p>
+                            <p class="mb-1 small">Estimado/a <strong>${nombre}</strong>, tu orden en <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong> por <strong>S/ 332.00</strong> ha sido activada y aceptada exitosamente.</p>
                             <hr class="my-2">
                             <p class="mb-0 extra-small text-muted">Hemos enviado los detalles de seguimiento y la guía de transporte al correo: <strong>${correo}</strong>.</p>
                         </div>

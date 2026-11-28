@@ -37,7 +37,7 @@
     <!-- Topbar Azul Oscuro Superior -->
     <div class="bg-custom-navy text-white py-1 px-3 small d-flex justify-content-between align-items-center">
         <div>
-            <span class="opacity-75">Taller de Colores y Creaciones · Piezas hechas con amor en Perú</span>
+            <span class="opacity-75">Taller de <span data-empresa="marcaSecundaria">Colores y Creaciones</span> · Piezas hechas con amor en Perú</span>
         </div>
         <div class="d-flex gap-3 extra-small">
             <a href="talleres.html" class="text-white-50 text-decoration-none">Horarios y talleres de cerámica &rarr;</a>
@@ -51,9 +51,9 @@
             <!-- Logo con Subtítulo -->
             <a href="Index.html" class="d-flex align-items-center gap-2 mb-2 mb-md-0 text-decoration-none">
                 <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
-                <div>
-                    <span class="fw-bold fs-5 text-dark d-block lh-1">Colores y Creaciones</span>
-                    <span class="text-muted extra-small">VAJILLAS Y CERÁMICA</span>
+                <div class="lh-1">
+                    <span class="fw-bold fs-5 text-dark d-block" data-empresa="nombre">Vajillas y Chaskas</span>
+                    <span class="text-muted extra-small fw-semibold" data-empresa="marcaSecundaria">Colores y Creaciones</span>
                 </div>
             </a>
             
@@ -88,12 +88,12 @@
         <!-- Migas de pan y Título Principal -->
         <div class="d-flex justify-content-between align-items-center mb-1">
             <span class="text-muted extra-small">Inicio / Nosotros y contacto</span>
-            <span class="text-custom-orange extra-small font-weight-bold">TELÉFONO / WHATSAPP</span>
+            <span class="text-custom-orange extra-small font-weight-bold" data-empresa="telefono">+51 987 654 321</span>
         </div>
 
         <span class="text-custom-orange small text-uppercase fw-semibold">NOSOTROS Y CONTACTO</span>
         <h1 class="display-6 fw-bold text-dark mt-1">Detrás de cada pieza, una conversación.</h1>
-        <p class="text-muted col-lg-8">Somos Colores y Creaciones. En este rincón de nuestra propuesta de vajillas artesanales y el lugar para acercarte al taller.</p>
+        <p class="text-muted col-lg-8">Somos <span data-empresa="marcaSecundaria">Colores y Creaciones</span> (<span data-empresa="nombre">Vajillas y Chaskas</span>). En este rincón de nuestra propuesta de vajillas artesanales y el lugar para acercarte al taller.</p>
 
         <!-- Hero de Sección: Imagen + Texto -->
         <div class="row g-4 align-items-center my-4">
@@ -103,7 +103,7 @@
             <div class="col-lg-6 ps-lg-4">
                 <span class="text-custom-green extra-small text-uppercase fw-bold">ARCILLA · CERÁMICA · ENCUENTROS</span>
                 <h2 class="fw-bold text-dark mt-2 mb-3">Objetos para usar. Historias para compartir.</h2>
-                <p class="text-muted small">Colores y Creaciones reúne vajillas por unidad, juegos y pedidos personalizados en torno al oficio cerámico. Un espacio para elegir piezas y conocer lo que hay detrás de ellas.</p>
+                <p class="text-muted small"><span data-empresa="marcaSecundaria">Colores y Creaciones</span> reúne vajillas por unidad, juegos y pedidos personalizados en torno al oficio cerámico. Un espacio para elegir piezas y conocer lo que hay detrás de ellas.</p>
                 <p class="text-muted small mb-4">También encontrarás materiales, recomendaciones de cuidado y experiencias para acercarte a la técnica artesanal.</p>
                 <a href="catalogo.html" class="btn btn-custom-yellow px-4 py-2">Explorar el catálogo &rarr;</a>
             </div>
@@ -140,7 +140,7 @@
                     <div class="card card-contact h-100 p-3 shadow-sm">
                         <div class="text-custom-green mb-2">📍</div>
                         <h6 class="fw-bold text-dark mb-1">Nuestra sede</h6>
-                        <p class="text-muted small mb-1">Atención presencial en taller</p>
+                        <p class="text-muted small mb-1" data-empresa="direccion">Av. Artesanos 450, Lima</p>
                         <p class="text-muted extra-small mb-3">Previa coordinación para visitas.</p>
                         <a href="talleres.html" class="text-custom-green text-decoration-none extra-small fw-bold mt-auto">Visitar sede &rarr;</a>
                     </div>
@@ -150,7 +150,7 @@
                     <div class="card card-contact h-100 p-3 shadow-sm">
                         <div class="text-custom-orange mb-2">💬</div>
                         <h6 class="fw-bold text-dark mb-1">WhatsApp</h6>
-                        <p class="text-muted small mb-1">Atención por chat</p>
+                        <p class="text-muted small mb-1" data-empresa="telefono">+51 987 654 321</p>
                         <p class="text-muted extra-small mb-3">Pedidos y consultas rápidas.</p>
                         <a href="https://wa.me/51987654321" target="_blank" class="text-custom-orange text-decoration-none extra-small fw-bold mt-auto">Escribir por WhatsApp &rarr;</a>
                     </div>
@@ -160,7 +160,7 @@
                     <div class="card card-contact h-100 p-3 shadow-sm">
                         <div class="text-warning mb-2">✉️</div>
                         <h6 class="fw-bold text-dark mb-1">Correo</h6>
-                        <p class="text-muted small mb-1">Consultas institucionales</p>
+                        <p class="text-muted small mb-1" data-empresa="correo">hola@coloresycreaciones.com</p>
                         <p class="text-muted extra-small mb-3">Respuesta en 24 horas.</p>
                         <a href="mailto:hola@coloresycreaciones.com" class="text-warning text-decoration-none extra-small fw-bold mt-auto">Escribir correo &rarr;</a>
                     </div>
@@ -188,9 +188,9 @@
                 <div class="bg-custom-yellow p-4 rounded shadow-sm mb-4">
                     <div class="d-flex align-items-center mb-2">
                         <span class="fs-5 me-2">📍</span>
-                        <h5 class="fw-bold text-dark mb-0">Ubicación por confirmar</h5>
+                        <h5 class="fw-bold text-dark mb-0" data-empresa="direccion">Av. Artesanos 450, Lima</h5>
                     </div>
-                    <p class="text-dark small mb-3">La dirección y accesos a nuestro taller principal de producción. Coordina tu visita antes de acudir.</p>
+                    <p class="text-dark small mb-3">Taller <span data-empresa="razon">Marino Lulayco - Cerámica Utilitaria</span>. Coordina tu visita antes de acudir.</p>
                     <a href="talleres.html" class="text-dark fw-bold extra-small text-decoration-none">Solicitar ubicación y horarios &rarr;</a>
                 </div>
 
@@ -243,7 +243,7 @@
                             <button type="submit" class="btn btn-custom-orange px-4 py-2 font-weight-bold extra-small">Enviar mensaje &rarr;</button>
                         </div>
                     </form>
-                    <p class="text-muted extra-small mt-3 mb-0">Enviando este formulario aceptas que el equipo de Colores y Creaciones procese tus datos para responder a tu consulta.</p>
+                    <p class="text-muted extra-small mt-3 mb-0">Enviando este formulario aceptas que el equipo de <span data-empresa="marcaSecundaria">Colores y Creaciones</span> procese tus datos para responder a tu consulta.</p>
                 </div>
             </div>
         </div>
@@ -256,9 +256,12 @@
                 <div class="col-md-4">
                     <div class="d-flex align-items-center gap-2 mb-2">
                         <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
-                        <h5 class="fw-bold mb-0">Colores y Creaciones</h5>
+                        <div class="lh-1">
+                            <h5 class="fw-bold mb-1" data-empresa="nombre">Vajillas y Chaskas</h5>
+                            <small class="text-warning fw-semibold" data-empresa="marcaSecundaria">Colores y Creaciones</small>
+                        </div>
                     </div>
-                    <p class="text-white-50 extra-small">La propuesta de Colores y Creaciones une las vajillas artesanales y experiencias alrededor de la cerámica.</p>
+                    <p class="text-white-50 extra-small">La propuesta de <span data-empresa="marcaSecundaria">Colores y Creaciones</span> une las vajillas artesanales y experiencias alrededor de la cerámica.</p>
                     <a href="contacto.html" class="text-warning extra-small text-decoration-none">¿Dudas? Escríbenos directamente &rarr;</a>
                 </div>
                 <div class="col-md-2">
@@ -282,9 +285,9 @@
                 <div class="col-md-3">
                     <h6 class="fw-bold text-warning small mb-3">Atención al cliente</h6>
                     <ul class="list-unstyled extra-small text-white-50">
-                        <li class="mb-1">📍 Ubicación por confirmar en Perú</li>
-                        <li class="mb-1">💬 WhatsApp: +51 987 654 321</li>
-                        <li class="mb-1">✉️ Correo: hola@coloresycreaciones.com</li>
+                        <li class="mb-1">📍 <span data-empresa="direccion">Av. Artesanos 450, Lima</span></li>
+                        <li class="mb-1">💬 WhatsApp: <span data-empresa="telefono">+51 987 654 321</span></li>
+                        <li class="mb-1">✉️ Correo: <span data-empresa="correo">hola@coloresycreaciones.com</span></li>
                     
                         <li class="mt-2"><a href="admin/login.html" class="btn btn-outline-warning btn-sm extra-small">Acceso Admin</a></li>
                     </ul>
@@ -292,7 +295,7 @@
             </div>
             
             <div class="border-top border-secondary mt-4 pt-3 d-flex justify-content-between flex-wrap extra-small text-white-50">
-                <p class="mb-0">&copy; 2026 Colores y Creaciones - Todos los derechos reservados.</p>
+                <p class="mb-0">&copy; 2026 <span data-empresa="marcaSecundaria">Colores y Creaciones</span> - Todos los derechos reservados.</p>
                 <p class="mb-0">Política de privacidad · Términos del servicio</p>
             </div>
         </div>
@@ -303,6 +306,13 @@
 
     <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof aplicarDatosEmpresa === "function") {
+                aplicarDatosEmpresa();
+            }
+        });
+    </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>
 </html>

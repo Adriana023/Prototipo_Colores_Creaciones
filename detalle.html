@@ -27,7 +27,10 @@
             <!-- Logo -->
             <a href="Index.html" class="d-flex align-items-center gap-2 mb-2 mb-md-0 text-decoration-none">
                 <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
-                <span class="fw-bold fs-5 text-dark">Vajillas y Chaskas</span>
+                <div class="lh-1">
+                    <span class="fw-bold fs-5 text-dark d-block" data-empresa="nombre">Vajillas y Chaskas</span>
+                    <small class="text-muted fw-semibold" style="font-size: 0.75rem;" data-empresa="marcaSecundaria">Colores y Creaciones</small>
+                </div>
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
@@ -86,7 +89,7 @@
 
             <!-- Información de Compra y Opciones -->
             <div class="col-lg-5">
-                <span class="text-muted small text-uppercase">CERÁMICA ARTESANAL</span>
+                <span class="text-muted small text-uppercase">CERÁMICA ARTESANAL · <span data-empresa="marcaSecundaria">Colores y Creaciones</span></span>
                 <h1 class="fw-bold text-dark display-6 mt-1 mb-2">Plato Llano</h1>
                 <p class="text-muted small mb-3">Plato plano modelado a mano, diseñado para un uso diario resistente. Con esmalte libre de plomo y acabado texturizado al tacto.</p>
                 
@@ -219,44 +222,3 @@
 
     <!-- Pie de Página (Footer azul oscuro) -->
     <footer class="bg-custom-blue text-white py-5 mt-5">
-        <div class="container">
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <h5 class="fw-bold mb-3">🏺 Vajillas y Chaskas</h5>
-                    <p class="text-white-50 small">Piezas de cerámica utilitaria y decorativa hechas a mano con dedicación en cada detalle para tu hogar.</p>
-                    <p class="text-white-50 small mb-0">&copy; 2026 Todos los derechos reservados.</p>
-                </div>
-                <div class="col-md-2">
-                    <h6 class="fw-bold text-warning mb-3">Navegación</h6>
-                    <ul class="list-unstyled small">
-                        <li><a href="Index.html" class="text-white-50 text-decoration-none">Inicio</a></li>
-                        <li><a href="catalogo.html" class="text-white-50 text-decoration-none">Catálogo</a></li>
-                        <li><a href="juegos.html" class="text-white-50 text-decoration-none">Juegos</a></li>
-                        <li><a href="personalizar.html" class="text-white-50 text-decoration-none">Personalizar</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-3">
-                    <h6 class="fw-bold text-warning mb-3">Contacto</h6>
-                    <ul class="list-unstyled small text-white-50">
-                        <li>📍 Av. Artesanos 450, Lima</li>
-                        <li>📞 +51 987 654 321</li>
-                        <li>✉️ hola@vajillaychaskas.com</li>
-                    </ul>
-                </div>
-                <div class="col-md-3">
-                    <h6 class="fw-bold text-warning mb-3">Administración</h6>
-                    <p class="text-white-50 small">¿Eres parte del equipo? Ingresa al panel de control con control de roles.</p>
-                    <a href="admin/login.html" class="btn btn-outline-warning btn-sm">Acceso Admin</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Script principal de lógica compartida -->
-    <script src="js/main.js"></script>
-    <script src="js/accesibilidad-compartida.js"></script>
-</body>
-</html>

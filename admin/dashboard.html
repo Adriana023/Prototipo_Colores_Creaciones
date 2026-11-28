@@ -19,8 +19,8 @@
                 <!-- Identidad Corporativa -->
                 <div class="text-center py-3 border-bottom border-secondary mb-3">
                     <div class="logo-chaskas" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></div>
-                    <h6 class="text-warning fw-bold mb-0">Vajillas y Chaskas</h6>
-                    <small class="text-light opacity-75">Marino Lulayco</small>
+                    <h6 class="text-warning fw-bold mb-0" data-empresa="nombre">Vajillas y Chaskas</h6>
+                    <small class="text-light opacity-75" data-empresa="razon">Marino Lulayco</small>
                 </div>
 
                 <ul class="nav flex-column gap-2">
@@ -39,7 +39,7 @@
                 <div class="d-flex justify-content-between align-items-center pb-2 mb-4 border-bottom">
                     <div class="d-flex align-items-center gap-3">
                         <div class="logo-chaskas m-0" style="width: 65px; height: 45px;" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></div>
-                        <h1 class="h2 mb-0">Dashboard - Vajillas y Chaskas</h1>
+                        <h1 class="h2 mb-0">Dashboard - <span data-empresa="nombre">Vajillas y Chaskas</span></h1>
                     </div>
                     <button onclick="cerrarSesion()" class="btn btn-danger btn-sm">Salir</button>
                 </div>
@@ -55,7 +55,7 @@
                     <div class="col-md-4">
                         <div class="card border-0 shadow-sm p-3">
                             <span class="text-muted small">Empresa</span>
-                            <h5 class="fw-bold mt-2 mb-0">Marino Lulayco - Cerámica Utilitaria</h5>
+                            <h5 class="fw-bold mt-2 mb-0" data-empresa="razon">Marino Lulayco - Cerámica Utilitaria</h5>
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -67,7 +67,7 @@
                 </div>
 
                 <!-- Acceso Rápido a Módulos -->
-                <div class="card border-0 shadow-sm p-4">
+                <div class="card border-0 shadow-sm p-4 mb-4">
                     <h5 class="fw-bold mb-3">Accesos Rápidos</h5>
                     <div class="d-flex flex-wrap gap-2">
                         <a href="pedidos.html" class="btn btn-warning fw-semibold">📦 Ir a Pedidos</a>
@@ -75,9 +75,52 @@
                         <a href="usuarios.html" class="btn btn-outline-dark">👥 Ir a Usuarios</a>
                     </div>
                 </div>
+
+                <!-- Datos Globales de la Empresa -->
+                <div class="card border-0 shadow-sm p-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1">Datos de la Empresa (Sincronizados en la Tienda)</h5>
+                            <p class="text-muted small mb-0">Los cambios que guardes aquí se reflejarán en las demás páginas que usen <code>data-empresa</code>.</p>
+                        </div>
+                        <button type="button" id="btnRestablecerEmpresa" class="btn btn-outline-secondary btn-sm">Restablecer por defecto</button>
+                    </div>
+
+                    <form id="formDatosEmpresa">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="empNombreComercial" class="form-label small fw-bold">Nombre comercial</label>
+                                <input type="text" id="empNombreComercial" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="empRazonSocial" class="form-label small fw-bold">Razón social / Taller</label>
+                                <input type="text" id="empRazonSocial" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="empDireccion" class="form-label small fw-bold">Dirección</label>
+                                <input type="text" id="empDireccion" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="empTelefono" class="form-label small fw-bold">Teléfono / WhatsApp</label>
+                                <input type="text" id="empTelefono" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="empCorreo" class="form-label small fw-bold">Correo electrónico</label>
+                                <input type="email" id="empCorreo" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mt-3 d-flex align-items-center gap-3">
+                            <button type="submit" class="btn btn-dark fw-semibold px-4">Guardar cambios</button>
+                            <span id="msgGuardadoEmpresa" class="text-success small fw-semibold d-none">✔ Datos actualizados y guardados.</span>
+                        </div>
+                    </form>
+                </div>
             </main>
         </div>
     </div>
+
+    <!-- Script principal de la tienda (contiene datos y funciones de empresa) -->
+    <script src="../js/main.js"></script>
 
     <script>
         function cerrarSesion() {
@@ -85,6 +128,47 @@
             localStorage.removeItem('usuarioActivo');
             window.location.href = 'login.html';
         }
+
+        function llenarFormularioEmpresa() {
+            if (typeof obtenerDatosEmpresa !== 'function') return;
+            const data = obtenerDatosEmpresa();
+            document.getElementById('empNombreComercial').value = data.nombreComercial || '';
+            document.getElementById('empRazonSocial').value = data.razonSocial || '';
+            document.getElementById('empDireccion').value = data.direccion || '';
+            document.getElementById('empTelefono').value = data.telefono || '';
+            document.getElementById('empCorreo').value = data.correo || '';
+        }
+
+        document.getElementById('formDatosEmpresa').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (typeof guardarDatosEmpresa !== 'function') return;
+
+            guardarDatosEmpresa({
+                nombreComercial: document.getElementById('empNombreComercial').value.trim(),
+                razonSocial: document.getElementById('empRazonSocial').value.trim(),
+                direccion: document.getElementById('empDireccion').value.trim(),
+                telefono: document.getElementById('empTelefono').value.trim(),
+                correo: document.getElementById('empCorreo').value.trim()
+            });
+
+            const msg = document.getElementById('msgGuardadoEmpresa');
+            msg.classList.remove('d-none');
+            setTimeout(() => msg.classList.add('d-none'), 3000);
+        });
+
+        document.getElementById('btnRestablecerEmpresa').addEventListener('click', function () {
+            if (typeof DATOS_EMPRESA_DEFAULT !== 'undefined' && typeof guardarDatosEmpresa === 'function') {
+                guardarDatosEmpresa({ ...DATOS_EMPRESA_DEFAULT });
+                llenarFormularioEmpresa();
+                const msg = document.getElementById('msgGuardadoEmpresa');
+                msg.textContent = '✔ Valores por defecto restablecidos.';
+                msg.classList.remove('d-none');
+                setTimeout(() => {
+                    msg.classList.add('d-none');
+                    msg.textContent = '✔ Datos actualizados y guardados.';
+                }, 3000);
+            }
+        });
 
         window.onload = function () {
             const pedidos = JSON.parse(localStorage.getItem('listaPedidosAdmin')) || [];
@@ -94,6 +178,11 @@
             if (usuarioActivo && usuarioActivo.rol) {
                 document.getElementById('infoUsuarioDash').textContent = usuarioActivo.rol;
             }
+
+            if (typeof aplicarDatosEmpresa === 'function') {
+                aplicarDatosEmpresa();
+            }
+            llenarFormularioEmpresa();
         };
     </script>
 
