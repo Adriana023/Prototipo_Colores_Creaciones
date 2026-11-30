@@ -205,15 +205,18 @@
                 <div class="col-md-3">
                     <h6 class="fw-bold text-warning mb-3">Contacto</h6>
                     <ul class="list-unstyled small text-white-50">
-                        <li>📍 <span data-empresa="direccion">Av. Artesanos 450, Lima</span></li>
-                        <li>📞 <span data-empresa="telefono">+51 987 654 321</span></li>
-                        <li>✉️ <span data-empresa="correo">hola@vajillaychaskas.com</span></li>
+                        <li>📍 <span data-empresa="direccion">Av. Héroes del Cenepa #1559, Cajamarca - Perú</span></li>
+                        <li>📞 <span data-empresa="telefono">+51 959 469 543</span></li>
+                        <li>✉️ <span data-empresa="correo">lulaycodilas@yahoo.com</span></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
                     <h6 class="fw-bold text-warning mb-3">Atención al cliente</h6>
                     <p class="text-white-50 small">¿Necesitas ayuda con tu pedido o consulta sobre nuestras piezas?</p>
                     <a href="contacto.html" class="btn btn-outline-warning btn-sm">Ir a contacto</a>
+                    <div class="mt-2">
+                        <a href="admin/login.html" class="text-white-50 text-decoration-none opacity-50" style="font-size: 0.72rem;">Dashboard</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -231,17 +234,109 @@
             let categoriaActiva = "todos";
             let catalogoItems = [];
 
+            const VISTAS_CATALOGO = [
+                { match: ["tetera gato", "gato"], src: "assets/Catalogo/tetera_gato.jpeg" },
+                { match: ["tetera"], src: "assets/Catalogo/tetera.jpeg" },
+                { match: ["plato decorativo", "decorativo"], src: "assets/Catalogo/plato_decorativo.jpeg" },
+                { match: ["plato tradicional", "tradicional"], src: "assets/Catalogo/plato_tradicional.jpeg" },
+                { match: ["plato hondo", "hondo"], src: "assets/Catalogo/plato_hondo.png" },
+                { match: ["azucarero", "azucareros"], src: "assets/Catalogo/azucareros.jpeg" },
+                { match: ["corazon", "corazones"], src: "assets/Catalogo/corazones.jpeg" },
+                { match: ["juego de vajilla", "juego vajilla", "juego"], src: "assets/Catalogo/juego_vajilla.png" },
+                { match: ["vajilla"], src: "assets/Catalogo/vajilla_juego.png" },
+                { match: ["taza", "chaska"], src: "assets/Catalogo/taza_artesanal.png" },
+                { match: ["bol", "bowl"], src: "assets/Catalogo/bol_artesanal.png" },
+                { match: ["fuente"], src: "assets/Catalogo/fuente_artesanal.png" },
+                { match: ["jarra"], src: "assets/Catalogo/jarra_artesanal.png" },
+                { match: ["plato artesanal", "plato"], src: "assets/Catalogo/plato_artesanal.png" }
+            ];
+
+            const TODAS_LAS_VISTAS = [
+                "assets/Catalogo/plato_decorativo.jpeg",
+                "assets/Catalogo/tetera.jpeg",
+                "assets/Catalogo/tetera_gato.jpeg",
+                "assets/Catalogo/azucareros.jpeg",
+                "assets/Catalogo/corazones.jpeg",
+                "assets/Catalogo/plato_tradicional.jpeg",
+                "assets/Catalogo/plato_artesanal.png",
+                "assets/Catalogo/juego_vajilla.png",
+                "assets/Catalogo/vajilla_juego.png",
+                "assets/Catalogo/plato_hondo.png",
+                "assets/Catalogo/taza_artesanal.png",
+                "assets/Catalogo/bol_artesanal.png",
+                "assets/Catalogo/fuente_artesanal.png",
+                "assets/Catalogo/jarra_artesanal.png"
+            ];
+
             function extraerPrecio(prod) {
                 const valor = parseFloat(prod?.precio);
                 return Number.isFinite(valor) ? valor : 0;
             }
 
-            function resolverImagen(prod) {
-                if (typeof obtenerImagenCatalogo === "function") {
-                    return obtenerImagenCatalogo(prod);
+            function normalizarRutaImagen(ruta) {
+                if (!ruta || typeof ruta !== "string") return "";
+                const limpia = ruta.trim();
+                if (!limpia || limpia.startsWith("http") || limpia.startsWith("data:") || limpia.startsWith("blob:")) {
+                    return limpia;
                 }
-                return prod?.imagen || "assets/Catalogo/plato_artesanal.png";
+                const sinPrefijo = limpia.replace(/^\.?\//, "");
+                if (!sinPrefijo.startsWith("assets/")) {
+                    return `assets/Catalogo/${sinPrefijo}`;
+                }
+                return sinPrefijo;
             }
+
+            function asignarVistaUnica(prod, indexOriginal, vistasUsadas) {
+                const texto = `${prod?.nombre || ""} ${prod?.categoria || ""} ${prod?.descripcion || ""}`.toLowerCase();
+
+                for (const vista of VISTAS_CATALOGO) {
+                    if (vista.match.some((palabra) => texto.includes(palabra))) {
+                        if (!vistasUsadas.has(vista.src)) {
+                            vistasUsadas.add(vista.src);
+                            return vista.src;
+                        }
+                    }
+                }
+
+                const directa = normalizarRutaImagen(prod?.imagen || prod?.img || prod?.foto || "");
+                if (directa && !vistasUsadas.has(directa)) {
+                    vistasUsadas.add(directa);
+                    return directa;
+                }
+
+                const libre = TODAS_LAS_VISTAS.find((foto) => !vistasUsadas.has(foto));
+                if (libre) {
+                    vistasUsadas.add(libre);
+                    return libre;
+                }
+
+                return TODAS_LAS_VISTAS[indexOriginal % TODAS_LAS_VISTAS.length];
+            }
+
+            function manejarErrorImagen(imgEl) {
+                const paso = parseInt(imgEl.dataset.fallbackStep || "0", 10);
+                const idx = parseInt(imgEl.dataset.idx || "0", 10);
+                const srcActual = imgEl.getAttribute("src") || "";
+                const base = srcActual.replace(/\.(png|jpg|jpeg|webp)$/i, "");
+
+                const pruebas = [
+                    `${base}.jpeg`,
+                    `${base}.jpg`,
+                    `${base}.png`,
+                    TODAS_LAS_VISTAS[idx % TODAS_LAS_VISTAS.length]
+                ].filter((u, i, arr) => u && u !== srcActual && arr.indexOf(u) === i);
+
+                if (paso < pruebas.length) {
+                    imgEl.dataset.fallbackStep = String(paso + 1);
+                    imgEl.src = pruebas[paso];
+                    return;
+                }
+
+                imgEl.onerror = null;
+                imgEl.src = "assets/Catalogo/plato_artesanal.png";
+            }
+
+            window.manejarErrorImagenCatalogo = manejarErrorImagen;
 
             function esImagenTetera(item) {
                 const texto = `${item?.nombre || ""} ${item?.imagen || ""}`.toLowerCase();
@@ -262,10 +357,10 @@
                 }
             }
 
-            function agregarProductoAlPedido(prod, indexOriginal) {
-                const titulo = String(prod?.nombre || "Pieza artesanal").trim();
-                const precio = extraerPrecio(prod);
-                const imgSrc = resolverImagen(prod);
+            function agregarProductoAlPedido(item) {
+                const titulo = String(item?.nombre || "Pieza artesanal").trim();
+                const precio = extraerPrecio(item.prod);
+                const imgSrc = item.imagen;
 
                 let pedido = [];
                 try {
@@ -275,15 +370,15 @@
                     pedido = [];
                 }
 
-                const existente = pedido.find((item) => item && item.nombre === titulo);
+                const existente = pedido.find((p) => p && p.nombre === titulo);
                 if (existente) {
                     existente.cantidad = (parseInt(existente.cantidad, 10) || 1) + 1;
                 } else {
                     pedido.push({
-                        id: `cat-${indexOriginal}-${Date.now()}`,
-                        categoria: prod?.categoria || "Cerámica",
+                        id: `cat-${item.indexOriginal}-${Date.now()}`,
+                        categoria: item.categoria,
                         nombre: titulo,
-                        detalle: prod?.categoria || "Cerámica utilitaria",
+                        detalle: item.categoria,
                         precio: precio,
                         cantidad: 1,
                         stockOk: true,
@@ -316,10 +411,12 @@
                     ? obtenerProductosCatalogo()
                     : [];
 
+                const vistasUsadas = new Set();
+
                 catalogoItems = rawLista.map((prod, indexOriginal) => {
                     const nombre = String(prod?.nombre || "Pieza artesanal");
                     const categoria = String(prod?.categoria || "Cerámica");
-                    const imagen = resolverImagen(prod);
+                    const imagen = asignarVistaUnica(prod, indexOriginal, vistasUsadas);
                     const precio = extraerPrecio(prod);
                     const stockNum = prod?.stock !== undefined ? Math.max(0, parseInt(prod.stock, 10) || 0) : 10;
                     const enStock = stockNum > 0;
@@ -343,9 +440,9 @@
                 if (categoriaActiva === "todos") return true;
                 const t = item.textoBusqueda;
                 if (categoriaActiva === "platos") return t.includes("plato");
-                if (categoriaActiva === "boles") return t.includes("bol") || t.includes("hondo") || t.includes("taz");
+                if (categoriaActiva === "boles") return t.includes("bol") || t.includes("hondo") || t.includes("taz") || t.includes("corazon");
                 if (categoriaActiva === "tazas") return t.includes("taza") || t.includes("tetera") || t.includes("jarra");
-                if (categoriaActiva === "fuentes") return t.includes("fuente") || t.includes("juego") || t.includes("vajilla") || t.includes("azucarera");
+                if (categoriaActiva === "fuentes") return t.includes("fuente") || t.includes("juego") || t.includes("vajilla") || t.includes("azucar");
                 if (categoriaActiva === "accesorios") return !t.includes("plato") && !t.includes("taza") && !t.includes("bol");
                 return true;
             }
@@ -421,9 +518,11 @@
                         <div class="col-sm-6 col-lg-4">
                             <div class="card h-100 border-0 shadow-sm">
                                 <img src="${item.imagen}"
+                                     data-idx="${item.indexOriginal}"
+                                     data-fallback-step="0"
                                      class="card-img-top img-pieza-catalogo ${extraImgClass}"
                                      alt="${item.nombre}"
-                                     onerror="this.onerror=null; this.src='assets/Catalogo/plato_artesanal.png';">
+                                     onerror="window.manejarErrorImagenCatalogo(this);">
                                 <div class="card-body d-flex flex-column justify-content-between">
                                     <div>
                                         <span class="text-muted small text-uppercase">${item.categoria}</span>
@@ -448,7 +547,7 @@
                         const idx = parseInt(btn.dataset.idx, 10);
                         const encontrado = catalogoItems.find((c) => c.indexOriginal === idx);
                         if (encontrado) {
-                            agregarProductoAlPedido(encontrado.prod, encontrado.indexOriginal);
+                            agregarProductoAlPedido(encontrado);
                         }
                     });
                 });
