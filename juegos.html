@@ -62,16 +62,16 @@
     <section class="container my-4">
         <span class="text-muted small text-uppercase">JUEGOS DE MESA · <span data-empresa="marcaSecundaria">Colores y Creaciones</span></span>
         <h1 class="display-6 fw-bold text-dark mt-1">Hay sitio para todos.</h1>
-        <p class="text-muted">Juegos para cenas en familia y reuniones. Bajo estándares de calidad y esmaltados únicos.</p>
+        <p class="text-muted">Conjuntos y piezas combinables pintadas a mano con motivos florales y espirales, elaboradas en cerámica artesanal para compartir en la mesa.</p>
 
         <!-- Banner Amarillo Destacado -->
         <div class="bg-custom-yellow p-4 rounded my-4 d-flex flex-column flex-lg-row align-items-center justify-content-between shadow-sm">
             <div class="mb-3 mb-lg-0 pe-lg-4">
                 <span class="badge bg-dark mb-1">VISTA PREVIA</span>
                 <h3 class="fw-bold text-dark mb-2">Distintos enfoques. La misma mesa.</h3>
-                <p class="text-dark small mb-0">Sets diseñados para que cada persona en la mesa comparta una experiencia visual y táctil única sin perder la armonía.</p>
+                <p class="text-dark small mb-0">Sets de azucareras con tapa, jarras y piezas utilitarias pintadas a mano con flores y espirales, pensados para acompañar reuniones y dar color a tu mesa.</p>
             </div>
-            <img src="assets/Catalogo/vajilla_juego.png" alt="Juegos de vajilla" class="rounded shadow-sm img-fluid object-fit-cover" style="height: 140px; width: 240px;" onerror="this.onerror=null; this.src='assets/Catalogo/juego_vajilla.png';">
+            <img src="assets/Catalogo/vajilla_juego.png" alt="Conjunto artesanal pintado a mano con flores y espirales" class="rounded shadow-sm img-fluid object-fit-cover" style="height: 140px; width: 240px;" onerror="this.onerror=null; this.src='assets/Catalogo/juego_vajilla.png';">
         </div>
 
         <!-- Filtros rápidos de juegos -->
@@ -136,6 +136,26 @@
 
     <!-- Inicialización de productos y datos de empresa para la página de juegos -->
     <script>
+        function ajustarTextosJuegosSegunImagen() {
+            const grid = document.getElementById("gridProductosJuegos");
+            if (!grid) return;
+
+            grid.querySelectorAll(".card").forEach(function (card) {
+                const img = card.querySelector("img");
+                const titulo = card.querySelector(".card-title");
+                const subtitulo = card.querySelector(".text-muted");
+                const srcActual = (img && img.getAttribute("src")) || "";
+
+                if (srcActual.includes("vajilla_juego.png")) {
+                    if (titulo) titulo.textContent = "Azucarera y Piezas Florales";
+                    if (subtitulo) subtitulo.textContent = "Juego artesanal · Flores y espirales pintados a mano";
+                } else if (srcActual.includes("juego_vajilla.png")) {
+                    if (titulo) titulo.textContent = "Conjunto de Jarras y Tetera";
+                    if (subtitulo) subtitulo.textContent = "Juegos · Cerámica oscura con motivos florales";
+                }
+            });
+        }
+
         window.addEventListener("load", function () {
             if (typeof aplicarDatosEmpresa === "function") {
                 aplicarDatosEmpresa();
@@ -143,6 +163,7 @@
             if (typeof cargarProductosTienda === "function") {
                 cargarProductosTienda("gridProductosJuegos");
             }
+            ajustarTextosJuegosSegunImagen();
         });
     </script>
     <script src="js/accesibilidad-compartida.js"></script>

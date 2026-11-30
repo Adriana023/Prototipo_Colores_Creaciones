@@ -98,7 +98,11 @@
         <!-- Hero de Sección: Imagen + Texto -->
         <div class="row g-4 align-items-center my-4">
             <div class="col-lg-6">
-                <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=800&q=80" alt="Taller de cerámica artesanal" class="img-fluid rounded shadow-sm w-100 object-fit-cover" style="height: 320px;">
+                <img src="assets/nosotros.png"
+                     alt="Equipo y espacio de cerámica artesanal Colores y Creaciones"
+                     class="img-fluid rounded shadow-sm w-100"
+                     style="height: 320px; object-fit: cover; object-position: center;"
+                     onerror="this.onerror=null; this.src='assets/Catalogo/nosotros.png';">
             </div>
             <div class="col-lg-6 ps-lg-4">
                 <span class="text-custom-green extra-small text-uppercase fw-bold">ARCILLA · CERÁMICA · ENCUENTROS</span>
@@ -247,8 +251,14 @@
                     </a>
                 </div>
 
-                <!-- Imagen del artesano trabajando -->
-                <img src="https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=600&q=80" alt="Manos en el torno artesanal" class="img-fluid rounded shadow-sm w-100 object-fit-cover mb-2" style="height: 200px;">
+                <!-- Imagen del artesano trabajando (completa y con mayor tamaño) -->
+                <div class="bg-light rounded shadow-sm p-2 mb-2 text-center">
+                    <img src="assets/artesano_pintando.png"
+                         alt="Marino Lulayco pintando a mano una pieza de cerámica en el taller"
+                         class="img-fluid rounded"
+                         style="max-height: 290px; width: auto; object-fit: contain;"
+                         onerror="this.onerror=null; this.src='assets/Catalogo/artesano_pintando.png';">
+                </div>
                 <p class="text-muted extra-small">Un espacio pensado para explorar nuestra propuesta gastronómica y de piezas hechas a mano para compartir.</p>
                 <a href="talleres.html" class="text-custom-orange extra-small fw-bold text-decoration-none">Explorar talleres y turismo vivencial &rarr;</a>
             </div>
@@ -357,38 +367,4 @@
     </footer>
 
     <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Script principal de lógica compartida -->
-    <script src="js/main.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof aplicarDatosEmpresa === "function") {
-                aplicarDatosEmpresa();
-            }
-
-            const linkFb = document.getElementById("link-facebook");
-            if (linkFb) {
-                linkFb.href = "https://www.facebook.com/";
-            }
-
-            const formContacto = document.getElementById("formulario-contacto");
-            const alertaContacto = document.getElementById("mensaje-envio-contacto");
-            if (formContacto && alertaContacto) {
-                formContacto.addEventListener("submit", function (e) {
-                    e.preventDefault();
-                    const nombre = document.getElementById("input-nombre-contacto")?.value.trim() || "Cliente";
-                    const correo = document.getElementById("input-correo")?.value.trim() || "";
-                    alertaContacto.innerHTML = `
-                        <div class="alert alert-success py-2 px-3 small mb-3">
-                            ¡Gracias, <strong>${nombre}</strong>! Tu consulta fue registrada para <strong>Colores &amp; Creaciones</strong>${correo ? ` (${correo})` : ""}.
-                        </div>
-                    `;
-                    formContacto.reset();
-                });
-            }
-        });
-    </script>
-    <script src="js/accesibilidad-compartida.js"></script>
-</body>
-</html>
+    <script src="
