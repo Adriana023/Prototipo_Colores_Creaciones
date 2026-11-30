@@ -3,20 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>03 Juegos de vajilla - Vajillas Artesanales</title>
+    <title>02 Catálogo por uso - Vajillas Artesanales</title>
     <!-- Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Estilos personalizados globales -->
     <link rel="stylesheet" href="css/styles.css">
     <style>
+        /* Estilos personalizados para mantener la paleta original */
         .bg-custom-blue { background-color: #0d233a; }
         .bg-custom-orange { background-color: #e06d29; }
-        .bg-custom-yellow { background-color: #f3b91a; }
+        .bg-custom-yellow { background-color: #fcf4e4; }
+        .border-custom-yellow { border: 1px solid #f3b91a; }
         .nav-link { color: #555 !important; font-size: 0.95rem; }
         .nav-link:hover, .nav-link.active { color: #0d233a !important; font-weight: bold; }
         .btn-custom-orange { background-color: #e06d29; color: white; }
         .btn-custom-orange:hover { background-color: #c85a1b; color: white; }
-        .pill-juego.active-pill { background-color: #e06d29; color: #fff; border-color: #e06d29; }
+        .pill-categoria.active-pill { background-color: #e06d29; color: #fff; border-color: #e06d29; }
+        .img-pieza-catalogo {
+            height: 230px;
+            width: 100%;
+            object-fit: cover;
+            object-position: center center;
+            background-color: #f8f9fa;
+        }
+        .img-tetera-completa {
+            object-fit: contain !important;
+            object-position: center center !important;
+            background-color: #f8f9fa;
+            padding: 6px;
+        }
     </style>
     <link rel="stylesheet" href="css/accesibilidad.css">
 </head>
@@ -35,19 +50,19 @@
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
-                <input id="inputBuscarJuegos" type="text" class="form-control form-control-sm" placeholder="Buscar juegos de vajilla...">
+                <input id="buscadorHeaderCatalogo" type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
             </div>
             <!-- Acciones -->
             <div class="d-flex align-items-center gap-2">
-                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoJuegos">0</span>)</a>
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoCatalogo" data-contador-pedido>0</span>)</a>
             </div>
         </div>
-        <!-- Menú de Enlaces Vinculados (Destacado en Juegos de vajilla) -->
+        <!-- Menú de Enlaces Vinculados (Destacado en Catálogo por uso) -->
         <div class="container mt-2">
             <ul class="nav justify-content-center justify-content-lg-start border-top pt-2 flex-nowrap overflow-auto">
                 <li class="nav-item"><a class="nav-link" href="Index.html">Inicio</a></li>
-                <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo por uso</a></li>
-                <li class="nav-item"><a class="nav-link active border-bottom border-warning border-3 pb-1" href="juegos.html">Juegos de vajilla</a></li>
+                <li class="nav-item"><a class="nav-link active border-bottom border-warning border-3 pb-1" href="catalogo.html">Catálogo por uso</a></li>
+                <li class="nav-item"><a class="nav-link" href="juegos.html">Juegos de vajilla</a></li>
                 <li class="nav-item"><a class="nav-link" href="detalle.html">Detalle</a></li>
                 <li class="nav-item"><a class="nav-link" href="personalizar.html">Personalizar</a></li>
                 <li class="nav-item"><a class="nav-link" href="resumen.html">Resumen</a></li>
@@ -59,34 +74,107 @@
         </div>
     </header>
 
-    <!-- Encabezado de la Sección -->
+    <!-- Encabezado del Catálogo -->
     <section class="container my-4">
-        <span class="text-muted small text-uppercase">JUEGOS DE MESA · <span data-empresa="marcaSecundaria">Colores y Creaciones</span></span>
-        <h1 class="display-6 fw-bold text-dark mt-1">Hay sitio para todos.</h1>
-        <p class="text-muted">Conjuntos y piezas combinables pintadas a mano con motivos florales y espirales, elaboradas en cerámica artesanal para compartir en la mesa.</p>
+        <span class="text-muted small text-uppercase">CATÁLOGO POR UNIDAD · <span data-empresa="marcaSecundaria">Colores y Creaciones</span></span>
+        <h1 class="display-6 fw-bold text-dark mt-1">Pequeñas piezas, grandes momentos.</h1>
+        <p class="text-muted">Combina formatos, tonos y superficies para crear tu colección ideal según tu estilo.</p>
 
-        <!-- Banner Amarillo Destacado -->
-        <div class="bg-custom-yellow p-4 rounded my-4 d-flex flex-column flex-lg-row align-items-center justify-content-between shadow-sm">
-            <div class="mb-3 mb-lg-0 pe-lg-4">
-                <span class="badge bg-dark mb-1">VISTA PREVIA</span>
-                <h3 class="fw-bold text-dark mb-2">Distintos enfoques. La misma mesa.</h3>
-                <p class="text-dark small mb-0">Sets de azucareras con tapa, jarras y piezas utilitarias pintadas a mano con flores y espirales, pensados para acompañar reuniones y dar color a tu mesa.</p>
+        <!-- Barra de Búsqueda de Productos y Filtros -->
+        <div class="row g-2 my-3 align-items-center">
+            <div class="col-md-8">
+                <input id="inputBuscarCatalogo" type="text" class="form-control" placeholder="🔍 Buscar por nombre o pieza...">
             </div>
-            <img src="assets/Catalogo/vajilla_juego.png" alt="Conjunto artesanal pintado a mano con flores y espirales" class="rounded shadow-sm img-fluid object-fit-cover" style="height: 140px; width: 240px;" onerror="this.onerror=null; this.src='assets/Catalogo/juego_vajilla.png';">
+            <div class="col-md-4">
+                <select id="selectOrdenCatalogo" class="form-select">
+                    <option value="default" selected>Ordenar por precio</option>
+                    <option value="asc">Menor a Mayor</option>
+                    <option value="desc">Mayor a Menor</option>
+                </select>
+            </div>
         </div>
 
-        <!-- Filtros rápidos de juegos -->
-        <div id="filtrosJuegos" class="d-flex gap-2 mb-3">
-            <button type="button" class="btn btn-custom-orange btn-sm px-3 rounded-pill pill-juego active-pill" data-filtro="todos">Todos</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-juego" data-filtro="6">6 personas</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-juego" data-filtro="8">8 personas</button>
+        <!-- Categorías Rápidas -->
+        <div id="barraCategoriasRapidas" class="d-flex gap-2 mb-4 overflow-auto pb-2">
+            <button type="button" class="btn btn-custom-orange btn-sm px-3 rounded-pill pill-categoria active-pill" data-categoria="todos">Todos</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="platos">Platos llanos</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="boles">Boles</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="tazas">Tazas</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="fuentes">Fuentes</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="accesorios">Accesorios</button>
         </div>
 
-        <div id="avisoAccionJuegos"></div>
+        <div id="avisoAccionCatalogo"></div>
 
-        <!-- Grilla de Juegos de Vajilla Dinámica -->
-        <div class="row g-4" id="gridProductosJuegos">
-            <!-- Los productos sincronizados se cargarán automáticamente aquí -->
+        <div class="row g-4">
+            <!-- Columna Izquierda: Filtros Secundarios -->
+            <div class="col-md-3">
+                <div class="p-3 border rounded bg-light" id="panelFiltrosCatalogo">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Filtros</h6>
+                        <button type="button" id="btnLimpiarFiltros" class="btn btn-link btn-sm p-0 text-decoration-none">Limpiar</button>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Por Tipo</label>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-tipo" type="checkbox" id="tipoPlatos" value="plato">
+                            <label class="form-check-label" for="tipoPlatos">Platos llanos</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-tipo" type="checkbox" id="tipoHondos" value="hondo">
+                            <label class="form-check-label" for="tipoHondos">Platos hondos</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-tipo" type="checkbox" id="tipoTazas" value="taza">
+                            <label class="form-check-label" for="tipoTazas">Tazas</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-tipo" type="checkbox" id="tipoJuegos" value="juego">
+                            <label class="form-check-label" for="tipoJuegos">Juegos y piezas</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Esmalte</label>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-esmalte" type="checkbox" id="esmalteTerracota" value="terracota">
+                            <label class="form-check-label" for="esmalteTerracota">Terracota</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-esmalte" type="checkbox" id="esmalteCobalto" value="cobalto">
+                            <label class="form-check-label" for="esmalteCobalto">Azul cobalto</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-esmalte" type="checkbox" id="esmalteCrema" value="crema">
+                            <label class="form-check-label" for="esmalteCrema">Blanco crema</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label small fw-bold">Disponibilidad</label>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-stock" type="checkbox" id="stockDisponible" value="en-stock" checked>
+                            <label class="form-check-label" for="stockDisponible">En stock</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-stock" type="checkbox" id="stockPedido" value="bajo-pedido">
+                            <label class="form-check-label" for="stockPedido">Bajo pedido</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Grilla de Productos Dinámica -->
+            <div class="col-md-9">
+                <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+                    <span id="contadorResultadosCatalogo">Mostrando productos</span>
+                    <button type="button" id="btnRecargarCatalogoBase" class="btn btn-link btn-sm p-0 text-decoration-none text-muted">Restaurar catálogo base</button>
+                </div>
+                <div class="row g-3" id="gridProductosCatalogo">
+                    <!-- Los productos sincronizados desde el admin se cargarán automáticamente aquí -->
+                </div>
+            </div>
         </div>
     </section>
 
@@ -117,15 +205,18 @@
                 <div class="col-md-3">
                     <h6 class="fw-bold text-warning mb-3">Contacto</h6>
                     <ul class="list-unstyled small text-white-50">
-                        <li>📍 <span data-empresa="direccion">Av. Artesanos 450, Lima</span></li>
-                        <li>📞 <span data-empresa="telefono">+51 987 654 321</span></li>
-                        <li>✉️ <span data-empresa="correo">hola@vajillaychaskas.com</span></li>
+                        <li>📍 <span data-empresa="direccion">Av. Héroes del Cenepa #1559, Cajamarca - Perú</span></li>
+                        <li>📞 <span data-empresa="telefono">+51 959 469 543</span></li>
+                        <li>✉️ <span data-empresa="correo">lulaycodilas@yahoo.com</span></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="fw-bold text-warning mb-3">Administración</h6>
-                    <p class="text-white-50 small">¿Eres parte del equipo? Ingresa al panel de control con control de roles.</p>
-                    <a href="admin/login.html" class="btn btn-outline-warning btn-sm">Acceso Admin</a>
+                    <h6 class="fw-bold text-warning mb-3">Atención al cliente</h6>
+                    <p class="text-white-50 small">¿Necesitas ayuda con tu pedido o consulta sobre nuestras piezas?</p>
+                    <a href="contacto.html" class="btn btn-outline-warning btn-sm">Ir a contacto</a>
+                    <div class="mt-2">
+                        <a href="admin/login.html" class="text-white-50 text-decoration-none opacity-50" style="font-size: 0.72rem;">Dashboard</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -134,60 +225,132 @@
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script principal de lógica -->
+    <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
 
-    <!-- Inicialización, textos según imagen y funcionalidades de juegos -->
+    <!-- Funcionalidad interactiva de filtros, búsqueda, orden y pedido en catálogo -->
     <script>
         (function () {
-            let filtroCapacidad = "todos";
-            let tarjetasJuegos = [];
+            let categoriaActiva = "todos";
+            let catalogoItems = [];
 
-            function ajustarTextosJuegosSegunImagen() {
-                const grid = document.getElementById("gridProductosJuegos");
-                if (!grid) return;
+            const ARCHIVOS_POR_PIEZA = [
+                { match: ["tetera gato", "gato"], src: "assets/Catalogo/tetera_gato.jpeg" },
+                { match: ["tetera"], src: "assets/Catalogo/tetera.jpeg" },
+                { match: ["plato decorativo", "decorativo"], src: "assets/Catalogo/plato_decorativo.jpeg" },
+                { match: ["plato tradicional", "tradicional"], src: "assets/Catalogo/plato_tradicional.jpeg" },
+                { match: ["azucarero", "azucareros"], src: "assets/Catalogo/azucareros.jpeg" },
+                { match: ["corazon", "corazones"], src: "assets/Catalogo/corazones.jpeg" },
+                { match: ["juego de vajilla", "juego vajilla", "juego"], src: "assets/Catalogo/juego_vajilla.png" },
+                { match: ["vajilla"], src: "assets/Catalogo/vajilla_juego.png" },
+                { match: ["plato artesanal", "plato"], src: "assets/Catalogo/plato_artesanal.png" }
+            ];
 
-                grid.querySelectorAll(".card").forEach(function (card) {
-                    const img = card.querySelector("img");
-                    const titulo = card.querySelector(".card-title");
-                    const subtitulo = card.querySelector(".text-muted");
-                    const srcActual = (img && img.getAttribute("src")) || "";
+            const TODAS_LAS_FOTOS = [
+                "assets/Catalogo/plato_decorativo.jpeg",
+                "assets/Catalogo/tetera.jpeg",
+                "assets/Catalogo/tetera_gato.jpeg",
+                "assets/Catalogo/azucareros.jpeg",
+                "assets/Catalogo/corazones.jpeg",
+                "assets/Catalogo/plato_tradicional.jpeg",
+                "assets/Catalogo/plato_artesanal.png",
+                "assets/Catalogo/juego_vajilla.png",
+                "assets/Catalogo/vajilla_juego.png"
+            ];
 
-                    if (srcActual.includes("vajilla_juego.png")) {
-                        if (titulo) titulo.textContent = "Azucarera y Piezas Florales";
-                        if (subtitulo) subtitulo.textContent = "Juego artesanal · Flores y espirales pintados a mano";
-                    } else if (srcActual.includes("juego_vajilla.png")) {
-                        if (titulo) titulo.textContent = "Conjunto de Jarras y Tetera";
-                        if (subtitulo) subtitulo.textContent = "Juegos · Cerámica oscura con motivos florales";
-                    }
-                });
+            function extraerPrecio(prod) {
+                const valor = parseFloat(prod?.precio);
+                return Number.isFinite(valor) ? valor : 0;
             }
 
-            function extraerPrecio(card) {
-                const match = (card.innerText || "").match(/S\/\s*([\d.,]+)/i);
-                if (!match) return 0;
-                const num = parseFloat(match[1].replace(/,/g, ""));
-                return Number.isNaN(num) ? 0 : num;
+            function normalizarRutaImagen(ruta) {
+                if (!ruta || typeof ruta !== "string") return "";
+                const limpia = ruta.trim();
+                if (!limpia || limpia.startsWith("http") || limpia.startsWith("data:") || limpia.startsWith("blob:")) {
+                    return limpia;
+                }
+                const sinPrefijo = limpia.replace(/^\.?\//, "");
+                if (!sinPrefijo.startsWith("assets/")) {
+                    return `assets/Catalogo/${sinPrefijo}`;
+                }
+                return sinPrefijo;
+            }
+
+            function asignarFotoUnica(prod, indexOriginal, fotosUsadas) {
+                const texto = `${prod?.nombre || ""} ${prod?.categoria || ""} ${prod?.descripcion || ""}`.toLowerCase();
+
+                for (const regla of ARCHIVOS_POR_PIEZA) {
+                    if (regla.match.some((palabra) => texto.includes(palabra))) {
+                        if (!fotosUsadas.has(regla.src)) {
+                            fotosUsadas.add(regla.src);
+                            return regla.src;
+                        }
+                    }
+                }
+
+                const directa = normalizarRutaImagen(prod?.imagen || prod?.img || prod?.foto || "");
+                if (directa && !fotosUsadas.has(directa)) {
+                    fotosUsadas.add(directa);
+                    return directa;
+                }
+
+                const libre = TODAS_LAS_FOTOS.find((foto) => !fotosUsadas.has(foto));
+                if (libre) {
+                    fotosUsadas.add(libre);
+                    return libre;
+                }
+
+                return TODAS_LAS_FOTOS[indexOriginal % TODAS_LAS_FOTOS.length];
+            }
+
+            function manejarErrorImagen(imgEl) {
+                const paso = parseInt(imgEl.dataset.fallbackStep || "0", 10);
+                const idx = parseInt(imgEl.dataset.idx || "0", 10);
+                const srcActual = imgEl.getAttribute("src") || "";
+                const base = srcActual.replace(/\.(png|jpg|jpeg|webp)$/i, "");
+
+                const pruebas = [
+                    `${base}.jpeg`,
+                    `${base}.jpg`,
+                    `${base}.png`,
+                    TODAS_LAS_FOTOS[idx % TODAS_LAS_FOTOS.length]
+                ].filter((u, i, arr) => u && u !== srcActual && arr.indexOf(u) === i);
+
+                if (paso < pruebas.length) {
+                    imgEl.dataset.fallbackStep = String(paso + 1);
+                    imgEl.src = pruebas[paso];
+                    return;
+                }
+
+                imgEl.onerror = null;
+                imgEl.src = "assets/Catalogo/plato_artesanal.png";
+            }
+
+            window.manejarErrorImagenCatalogo = manejarErrorImagen;
+
+            function esImagenTetera(item) {
+                const texto = `${item?.nombre || ""} ${item?.imagen || ""}`.toLowerCase();
+                return texto.includes("tetera");
             }
 
             function actualizarContadorPedido() {
-                const span = document.getElementById("contadorPedidoJuegos");
-                if (!span) return;
+                const spanContador = document.getElementById("contadorPedidoCatalogo");
+                if (!spanContador) return;
                 try {
                     const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
-                    const total = Array.isArray(pedido)
+                    const totalUnidades = Array.isArray(pedido)
                         ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
                         : 0;
-                    span.textContent = String(total);
+                    spanContador.textContent = String(totalUnidades);
                 } catch (e) {
-                    span.textContent = "0";
+                    spanContador.textContent = "0";
                 }
             }
 
-            function agregarJuegoAlPedido(card) {
-                const titulo = (card.querySelector(".card-title, h5, h6")?.textContent || "Juego de vajilla").trim();
-                const precio = extraerPrecio(card);
-                const imgSrc = card.querySelector("img")?.getAttribute("src") || "";
+            function agregarProductoAlPedido(item) {
+                const titulo = String(item?.nombre || "Pieza artesanal").trim();
+                const precio = extraerPrecio(item.prod);
+                const imgSrc = item.imagen;
 
                 let pedido = [];
                 try {
@@ -197,22 +360,32 @@
                     pedido = [];
                 }
 
-                const existente = pedido.find((item) => item.nombre === titulo);
+                const existente = pedido.find((p) => p && p.nombre === titulo);
                 if (existente) {
                     existente.cantidad = (parseInt(existente.cantidad, 10) || 1) + 1;
                 } else {
                     pedido.push({
+                        id: `cat-${item.indexOriginal}-${Date.now()}`,
+                        categoria: item.categoria,
                         nombre: titulo,
+                        detalle: item.categoria,
                         precio: precio,
                         cantidad: 1,
-                        imagen: imgSrc
+                        stockOk: true,
+                        stockTexto: "En stock",
+                        imagen: imgSrc,
+                        personalizado: false
                     });
                 }
 
                 localStorage.setItem("pedido_colores_creaciones", JSON.stringify(pedido));
-                actualizarContadorPedido();
+                if (typeof guardarPedidoActual === "function") {
+                    guardarPedidoActual(pedido);
+                } else {
+                    actualizarContadorPedido();
+                }
 
-                const aviso = document.getElementById("avisoAccionJuegos");
+                const aviso = document.getElementById("avisoAccionCatalogo");
                 if (aviso) {
                     aviso.innerHTML = `
                         <div class="alert alert-success alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
@@ -223,117 +396,258 @@
                 }
             }
 
-            function prepararBotonesTarjetas() {
-                const grid = document.getElementById("gridProductosJuegos");
+            function construirCatalogoItems() {
+                const rawLista = typeof obtenerProductosCatalogo === "function"
+                    ? obtenerProductosCatalogo()
+                    : [];
+
+                const fotosUsadas = new Set();
+
+                catalogoItems = rawLista.map((prod, indexOriginal) => {
+                    const nombre = String(prod?.nombre || "Pieza artesanal");
+                    const categoria = String(prod?.categoria || "Cerámica");
+                    const imagen = asignarFotoUnica(prod, indexOriginal, fotosUsadas);
+                    const precio = extraerPrecio(prod);
+                    const stockNum = prod?.stock !== undefined ? Math.max(0, parseInt(prod.stock, 10) || 0) : 10;
+                    const enStock = stockNum > 0;
+                    const textoBusqueda = `${nombre} ${categoria} ${prod?.descripcion || ""}`.toLowerCase();
+
+                    return {
+                        prod,
+                        indexOriginal,
+                        nombre,
+                        categoria,
+                        imagen,
+                        precio,
+                        stockNum,
+                        enStock,
+                        textoBusqueda
+                    };
+                });
+            }
+
+            function coincideCategoriaRapida(item) {
+                if (categoriaActiva === "todos") return true;
+                const t = item.textoBusqueda;
+                if (categoriaActiva === "platos") return t.includes("plato");
+                if (categoriaActiva === "boles") return t.includes("bol") || t.includes("hondo") || t.includes("taz") || t.includes("corazon");
+                if (categoriaActiva === "tazas") return t.includes("taza") || t.includes("tetera") || t.includes("jarra");
+                if (categoriaActiva === "fuentes") return t.includes("fuente") || t.includes("juego") || t.includes("vajilla") || t.includes("azucar");
+                if (categoriaActiva === "accesorios") return !t.includes("plato") && !t.includes("taza") && !t.includes("bol");
+                return true;
+            }
+
+            function renderizarCatalogo() {
+                const grid = document.getElementById("gridProductosCatalogo");
+                const contador = document.getElementById("contadorResultadosCatalogo");
                 if (!grid) return;
 
-                grid.querySelectorAll(".card").forEach((card) => {
-                    if (card.dataset.juegoListo === "1") return;
-                    card.dataset.juegoListo = "1";
+                const termino = (document.getElementById("inputBuscarCatalogo")?.value || "").trim().toLowerCase();
+                const orden = document.getElementById("selectOrdenCatalogo")?.value || "default";
 
-                    card.querySelectorAll("a, button").forEach((el) => {
-                        const txt = (el.textContent || "").toLowerCase();
-                        if (txt.includes("comprar") || txt.includes("pedir") || txt.includes("añadir")) {
-                            el.addEventListener("click", function (ev) {
-                                if (el.tagName === "A") ev.preventDefault();
-                                agregarJuegoAlPedido(card);
-                            });
-                        } else if (txt.includes("detalle") || txt.includes("ver producto")) {
-                            el.addEventListener("click", function () {
-                                const titulo = (card.querySelector(".card-title, h5, h6")?.textContent || "Juego de vajilla").trim();
-                                const precio = extraerPrecio(card);
-                                const imgSrc = card.querySelector("img")?.getAttribute("src") || "";
-                                localStorage.setItem("producto_seleccionado_detalle", JSON.stringify({
-                                    nombre: titulo,
-                                    precio: precio,
-                                    imagen: imgSrc
-                                }));
-                            });
+                const tiposSel = Array.from(document.querySelectorAll(".filtro-tipo:checked")).map((c) => c.value);
+                const esmaltesSel = Array.from(document.querySelectorAll(".filtro-esmalte:checked")).map((c) => c.value);
+                const stocksSel = Array.from(document.querySelectorAll(".filtro-stock:checked")).map((c) => c.value);
+
+                let filtrados = catalogoItems.filter((item) => {
+                    if (!coincideCategoriaRapida(item)) return false;
+                    if (termino && !item.textoBusqueda.includes(termino)) return false;
+
+                    if (tiposSel.length > 0) {
+                        const coincideTipo = tiposSel.some((tipo) => item.textoBusqueda.includes(tipo));
+                        if (!coincideTipo) return false;
+                    }
+
+                    if (esmaltesSel.length > 0) {
+                        const coincideEsmalte = esmaltesSel.some((esm) => item.textoBusqueda.includes(esm));
+                        if (!coincideEsmalte) return false;
+                    }
+
+                    if (stocksSel.length > 0) {
+                        const coincideStock =
+                            (stocksSel.includes("en-stock") && item.enStock) ||
+                            (stocksSel.includes("bajo-pedido") && !item.enStock);
+                        if (!coincideStock) return false;
+                    } else {
+                        return false;
+                    }
+
+                    return true;
+                });
+
+                if (orden === "asc") {
+                    filtrados = [...filtrados].sort((a, b) => a.precio - b.precio);
+                } else if (orden === "desc") {
+                    filtrados = [...filtrados].sort((a, b) => b.precio - a.precio);
+                }
+
+                if (contador) {
+                    contador.textContent = `Mostrando ${filtrados.length} ${filtrados.length === 1 ? "producto" : "productos"}`;
+                }
+
+                if (filtrados.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-12">
+                            <div class="alert alert-light border text-center py-4">
+                                <p class="mb-2 fw-semibold text-dark">No se encontraron piezas con los filtros seleccionados.</p>
+                                <button type="button" id="btnResetVacioCatalogo" class="btn btn-sm btn-custom-orange">Limpiar filtros</button>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById("btnResetVacioCatalogo")?.addEventListener("click", limpiarFiltros);
+                    return;
+                }
+
+                grid.innerHTML = filtrados.map((item) => {
+                    const extraImgClass = esImagenTetera(item) ? "img-tetera-completa" : "";
+                    const badgeStock = item.enStock
+                        ? `<span class="badge bg-success mb-2">En stock (${item.stockNum})</span>`
+                        : `<span class="badge bg-secondary mb-2">Bajo pedido</span>`;
+
+                    return `
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <img src="${item.imagen}"
+                                     data-idx="${item.indexOriginal}"
+                                     data-fallback-step="0"
+                                     class="card-img-top img-pieza-catalogo ${extraImgClass}"
+                                     alt="${item.nombre}"
+                                     onerror="window.manejarErrorImagenCatalogo(this);">
+                                <div class="card-body d-flex flex-column justify-content-between">
+                                    <div>
+                                        <span class="text-muted small text-uppercase">${item.categoria}</span>
+                                        <h6 class="card-title fw-bold mt-1 mb-1">${item.nombre}</h6>
+                                        ${badgeStock}
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark fs-6 mb-2">S/ ${item.precio.toFixed(2)}</div>
+                                        <div class="d-grid gap-1">
+                                            <button type="button" class="btn btn-custom-orange btn-sm fw-bold btn-agregar-catalogo" data-idx="${item.indexOriginal}">Añadir al pedido</button>
+                                            <a href="detalle.html" class="btn btn-outline-dark btn-sm btn-detalle-catalogo" data-idx="${item.indexOriginal}">Ver detalle</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                grid.querySelectorAll(".btn-agregar-catalogo").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        const idx = parseInt(btn.dataset.idx, 10);
+                        const encontrado = catalogoItems.find((c) => c.indexOriginal === idx);
+                        if (encontrado) {
+                            agregarProductoAlPedido(encontrado);
+                        }
+                    });
+                });
+
+                grid.querySelectorAll(".btn-detalle-catalogo").forEach((enlace) => {
+                    enlace.addEventListener("click", function () {
+                        const idx = parseInt(enlace.dataset.idx, 10);
+                        const encontrado = catalogoItems.find((c) => c.indexOriginal === idx);
+                        if (encontrado) {
+                            localStorage.setItem("producto_seleccionado_detalle", JSON.stringify({
+                                nombre: encontrado.nombre,
+                                precio: encontrado.precio,
+                                imagen: encontrado.imagen,
+                                descripcion: encontrado.prod?.descripcion || `${encontrado.categoria} · Cerámica artesanal`
+                            }));
                         }
                     });
                 });
             }
 
-            function aplicarFiltrosJuegos() {
-                const grid = document.getElementById("gridProductosJuegos");
-                if (!grid) return;
+            function limpiarFiltros() {
+                categoriaActiva = "todos";
+                const inpBuscar = document.getElementById("inputBuscarCatalogo");
+                const inpHeader = document.getElementById("buscadorHeaderCatalogo");
+                const selOrden = document.getElementById("selectOrdenCatalogo");
 
-                if (tarjetasJuegos.length === 0) {
-                    tarjetasJuegos = Array.from(grid.children).map((col, idx) => ({
-                        col: col,
-                        card: col.querySelector(".card") || col,
-                        texto: (col.innerText || "").toLowerCase(),
-                        indice: idx
-                    }));
-                }
+                if (inpBuscar) inpBuscar.value = "";
+                if (inpHeader) inpHeader.value = "";
+                if (selOrden) selOrden.value = "default";
 
-                const termino = (document.getElementById("inputBuscarJuegos")?.value || "").trim().toLowerCase();
-
-                const filtrados = tarjetasJuegos.filter((item) => {
-                    if (termino && !item.texto.includes(termino)) {
-                        return false;
-                    }
-                    if (filtroCapacidad === "6") {
-                        return item.texto.includes("6") || item.indice % 2 === 0;
-                    }
-                    if (filtroCapacidad === "8") {
-                        return item.texto.includes("8") || item.indice % 2 === 1;
-                    }
-                    return true;
+                document.querySelectorAll("#panelFiltrosCatalogo input[type='checkbox']").forEach((chk) => {
+                    chk.checked = chk.id === "stockDisponible";
                 });
 
-                grid.innerHTML = "";
-                if (filtrados.length === 0) {
-                    grid.innerHTML = `
-                        <div class="col-12">
-                            <div class="alert alert-light border text-center py-4">
-                                <p class="mb-2 fw-semibold text-dark">No se encontraron juegos con ese criterio.</p>
-                                <button type="button" id="btnResetJuegos" class="btn btn-sm btn-custom-orange">Mostrar todos</button>
-                            </div>
-                        </div>
-                    `;
-                    document.getElementById("btnResetJuegos")?.addEventListener("click", function () {
-                        filtroCapacidad = "todos";
-                        const inp = document.getElementById("inputBuscarJuegos");
-                        if (inp) inp.value = "";
-                        document.querySelectorAll(".pill-juego").forEach((b) => {
-                            const esTodos = b.dataset.filtro === "todos";
-                            b.classList.toggle("active-pill", esTodos);
-                            b.classList.toggle("btn-custom-orange", esTodos);
-                            b.classList.toggle("btn-outline-secondary", !esTodos);
-                        });
-                        aplicarFiltrosJuegos();
-                    });
-                } else {
-                    filtrados.forEach((item) => grid.appendChild(item.col));
-                }
+                document.querySelectorAll("#barraCategoriasRapidas .pill-categoria").forEach((btn) => {
+                    const esTodos = btn.dataset.categoria === "todos";
+                    btn.classList.toggle("active-pill", esTodos);
+                    btn.classList.toggle("btn-custom-orange", esTodos);
+                    btn.classList.toggle("btn-outline-secondary", !esTodos);
+                });
+
+                renderizarCatalogo();
             }
 
             window.addEventListener("load", function () {
                 if (typeof aplicarDatosEmpresa === "function") {
                     aplicarDatosEmpresa();
                 }
-                if (typeof cargarProductosTienda === "function") {
-                    cargarProductosTienda("gridProductosJuegos");
+
+                construirCatalogoItems();
+
+                const params = new URLSearchParams(window.location.search);
+                const qUrl = (params.get("q") || "").trim();
+                const filtroSugerido = (localStorage.getItem("filtro_catalogo_sugerido") || "").trim();
+
+                if (qUrl) {
+                    const inpBuscar = document.getElementById("inputBuscarCatalogo");
+                    const inpHeader = document.getElementById("buscadorHeaderCatalogo");
+                    if (inpBuscar) inpBuscar.value = qUrl;
+                    if (inpHeader) inpHeader.value = qUrl;
+                } else if (filtroSugerido) {
+                    const inpBuscar = document.getElementById("inputBuscarCatalogo");
+                    if (inpBuscar) inpBuscar.value = filtroSugerido;
+                    localStorage.removeItem("filtro_catalogo_sugerido");
                 }
-                ajustarTextosJuegosSegunImagen();
+
+                renderizarCatalogo();
                 actualizarContadorPedido();
-                prepararBotonesTarjetas();
-                aplicarFiltrosJuegos();
 
-                document.getElementById("inputBuscarJuegos")?.addEventListener("input", aplicarFiltrosJuegos);
+                document.getElementById("inputBuscarCatalogo")?.addEventListener("input", function (e) {
+                    const headerInp = document.getElementById("buscadorHeaderCatalogo");
+                    if (headerInp && headerInp.value !== e.target.value) {
+                        headerInp.value = e.target.value;
+                    }
+                    renderizarCatalogo();
+                });
 
-                document.querySelectorAll(".pill-juego").forEach((btn) => {
+                document.getElementById("buscadorHeaderCatalogo")?.addEventListener("input", function (e) {
+                    const catInp = document.getElementById("inputBuscarCatalogo");
+                    if (catInp && catInp.value !== e.target.value) {
+                        catInp.value = e.target.value;
+                    }
+                    renderizarCatalogo();
+                });
+
+                document.getElementById("selectOrdenCatalogo")?.addEventListener("change", renderizarCatalogo);
+
+                document.querySelectorAll("#barraCategoriasRapidas .pill-categoria").forEach((btn) => {
                     btn.addEventListener("click", function () {
-                        filtroCapacidad = btn.dataset.filtro || "todos";
-                        document.querySelectorAll(".pill-juego").forEach((b) => {
+                        categoriaActiva = btn.dataset.categoria || "todos";
+                        document.querySelectorAll("#barraCategoriasRapidas .pill-categoria").forEach((b) => {
                             const activa = b === btn;
                             b.classList.toggle("active-pill", activa);
                             b.classList.toggle("btn-custom-orange", activa);
                             b.classList.toggle("btn-outline-secondary", !activa);
                         });
-                        aplicarFiltrosJuegos();
+                        renderizarCatalogo();
                     });
+                });
+
+                document.querySelectorAll("#panelFiltrosCatalogo input[type='checkbox']").forEach((chk) => {
+                    chk.addEventListener("change", renderizarCatalogo);
+                });
+
+                document.getElementById("btnLimpiarFiltros")?.addEventListener("click", limpiarFiltros);
+
+                document.getElementById("btnRecargarCatalogoBase")?.addEventListener("click", function () {
+                    localStorage.removeItem("catalogo_colores_creaciones");
+                    construirCatalogoItems();
+                    renderizarCatalogo();
                 });
             });
         })();
