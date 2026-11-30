@@ -202,7 +202,8 @@ function obtenerImagenCatalogo(producto) {
         if (
             imgTrim.startsWith("data:image") ||
             imgTrim.startsWith("http") ||
-            imgTrim.includes("assets/Catalogo/")
+            imgTrim.includes("assets/Catalogo/") ||
+            imgTrim.includes("assets/")
         ) {
             return imgTrim;
         }
@@ -218,6 +219,25 @@ function obtenerImagenCatalogo(producto) {
     return IMAGENES_CATALOGO_DEFAULT.plato;
 }
 
+function manejarErrorImagenCatalogo(imgEl) {
+    if (!imgEl) return;
+    const etapa = parseInt(imgEl.dataset.fallbackStep || "0", 10);
+    const srcActual = imgEl.getAttribute("src") || "";
+
+    if (etapa === 0 && srcActual.endsWith(".png")) {
+        imgEl.dataset.fallbackStep = "1";
+        imgEl.src = srcActual.slice(0, -4) + ".jpg";
+        return;
+    }
+    if (etapa === 1 && srcActual.endsWith(".jpg")) {
+        imgEl.dataset.fallbackStep = "2";
+        imgEl.src = srcActual.slice(0, -4) + ".jpeg";
+        return;
+    }
+    imgEl.onerror = null;
+    imgEl.src = IMAGENES_CATALOGO_DEFAULT.plato;
+}
+
 function obtenerProductosCatalogo() {
     const guardado = leerJSONSeguro("listaProductosAdmin", null);
     if (Array.isArray(guardado)) {
@@ -226,7 +246,13 @@ function obtenerProductosCatalogo() {
     return [
         { nombre: "Plato Llano Artesanal", categoria: "Vajilla Unitaria", precio: "45.00", stock: 10, imagen: "assets/Catalogo/plato_artesanal.png" },
         { nombre: "Juego Dúo Azul Cobalto", categoria: "Juegos", precio: "240.00", stock: 5, imagen: "assets/Catalogo/juego_vajilla.png" },
-        { nombre: "Juego de Vajilla Familiar", categoria: "Vajillas", precio: "380.00", stock: 6, imagen: "assets/Catalogo/vajilla_juego.png" }
+        { nombre: "Juego de Vajilla Familiar", categoria: "Vajillas", precio: "380.00", stock: 6, imagen: "assets/Catalogo/vajilla_juego.png" },
+        { nombre: "Plato Decorativo", categoria: "Vajilla Unitaria", precio: "55.00", stock: 9, imagen: "assets/Catalogo/plato_decorativo.png" },
+        { nombre: "Tetera Artesanal", categoria: "Teteras", precio: "85.00", stock: 7, imagen: "assets/Catalogo/tetera.png" },
+        { nombre: "Tetera Gato", categoria: "Teteras", precio: "90.00", stock: 6, imagen: "assets/Catalogo/tetera_gato.png" },
+        { nombre: "Corazones Decorativos", categoria: "Accesorios", precio: "35.00", stock: 12, imagen: "assets/Catalogo/corazones.png" },
+        { nombre: "Azucarero Artesanal", categoria: "Accesorios", precio: "40.00", stock: 10, imagen: "assets/Catalogo/azucarero.png" },
+        { nombre: "Plato Tradicional", categoria: "Vajilla Unitaria", precio: "50.00", stock: 8, imagen: "assets/Catalogo/plato_tradicional.png" }
     ];
 }
 
@@ -365,7 +391,7 @@ function cargarProductosTienda(contenedorId) {
 
         col.innerHTML = `
             <div class="card border-0 shadow-sm h-100">
-                <img src="${rutaImagen}" class="card-img-top object-fit-cover" style="height: 180px;" alt="${nombreSeguro}" onerror="this.onerror=null; this.src='assets/Catalogo/plato_artesanal.png';">
+                <img src="${rutaImagen}" class="card-img-top object-fit-cover" style="height: 180px;" alt="${nombreSeguro}" data-fallback-step="0" onerror="manejarErrorImagenCatalogo(this);">
                 <div class="card-body text-center p-3 d-flex flex-column justify-content-between">
                     <div>
                         <h5 class="card-title fw-bold fs-6 mt-1">${nombreSeguro}</h5>

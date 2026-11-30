@@ -19,6 +19,13 @@
         .btn-custom-orange { background-color: #e06d29; color: white; }
         .btn-custom-orange:hover { background-color: #c85a1b; color: white; }
         .pill-categoria.active-pill { background-color: #e06d29; color: #fff; border-color: #e06d29; }
+        .img-pieza-catalogo {
+            height: 230px;
+            width: 100%;
+            object-fit: cover;
+            object-position: center center;
+            background-color: #f8f9fa;
+        }
     </style>
     <link rel="stylesheet" href="css/accesibilidad.css">
 </head>
@@ -41,7 +48,7 @@
             </div>
             <!-- Acciones -->
             <div class="d-flex align-items-center gap-2">
-                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoCatalogo">0</span>)</a>
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoCatalogo" data-contador-pedido>0</span>)</a>
                 <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
@@ -157,6 +164,7 @@
             <div class="col-md-9">
                 <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
                     <span id="contadorResultadosCatalogo">Mostrando productos</span>
+                    <button type="button" id="btnRecargarCatalogoBase" class="btn btn-link btn-sm p-0 text-decoration-none text-muted">Restaurar catálogo base</button>
                 </div>
                 <div class="row g-3" id="gridProductosCatalogo">
                     <!-- Los productos sincronizados desde el admin se cargarán automáticamente aquí -->
@@ -216,24 +224,18 @@
     <script>
         (function () {
             let categoriaActiva = "todos";
-            let tarjetasOriginales = [];
+            let catalogoItems = [];
 
-            function extraerPrecio(card) {
-                const textoCard = card.innerText || "";
-                const match = textoCard.match(/S\/\s*([\d.,]+)/i);
-                if (!match) return 0;
-                const limpio = match[1].replace(/,/g, "");
-                const valor = parseFloat(limpio);
-                return Number.isNaN(valor) ? 0 : valor;
+            function extraerPrecio(prod) {
+                const valor = parseFloat(prod?.precio);
+                return Number.isFinite(valor) ? valor : 0;
             }
 
-            function extraerStock(card) {
-                const textoCard = (card.innerText || "").toLowerCase();
-                const match = textoCard.match(/stock:\s*(\d+)/i);
-                if (match) {
-                    return parseInt(match[1], 10) > 0;
+            function resolverImagen(prod) {
+                if (typeof obtenerImagenCatalogo === "function") {
+                    return obtenerImagenCatalogo(prod);
                 }
-                return !textoCard.includes("agotado") && !textoCard.includes("bajo pedido");
+                return prod?.imagen || "assets/Catalogo/plato_artesanal.png";
             }
 
             function actualizarContadorPedido() {
@@ -250,10 +252,10 @@
                 }
             }
 
-            function agregarProductoAlPedido(card) {
-                const titulo = (card.querySelector(".card-title, h5, h6")?.textContent || "Pieza artesanal").trim();
-                const precio = extraerPrecio(card);
-                const imgSrc = card.querySelector("img")?.getAttribute("src") || "";
+            function agregarProductoAlPedido(prod, indexOriginal) {
+                const titulo = String(prod?.nombre || "Pieza artesanal").trim();
+                const precio = extraerPrecio(prod);
+                const imgSrc = resolverImagen(prod);
 
                 let pedido = [];
                 try {
@@ -263,20 +265,30 @@
                     pedido = [];
                 }
 
-                const existente = pedido.find((item) => item.nombre === titulo);
+                const existente = pedido.find((item) => item && item.nombre === titulo);
                 if (existente) {
                     existente.cantidad = (parseInt(existente.cantidad, 10) || 1) + 1;
                 } else {
                     pedido.push({
+                        id: `cat-${indexOriginal}-${Date.now()}`,
+                        categoria: prod?.categoria || "Cerámica",
                         nombre: titulo,
+                        detalle: prod?.categoria || "Cerámica utilitaria",
                         precio: precio,
                         cantidad: 1,
-                        imagen: imgSrc
+                        stockOk: true,
+                        stockTexto: "En stock",
+                        imagen: imgSrc,
+                        personalizado: false
                     });
                 }
 
                 localStorage.setItem("pedido_colores_creaciones", JSON.stringify(pedido));
-                actualizarContadorPedido();
+                if (typeof guardarPedidoActual === "function") {
+                    guardarPedidoActual(pedido);
+                } else {
+                    actualizarContadorPedido();
+                }
 
                 const aviso = document.getElementById("avisoAccionCatalogo");
                 if (aviso) {
@@ -289,53 +301,89 @@
                 }
             }
 
-            function prepararAccionesTarjetas() {
-                const grid = document.getElementById("gridProductosCatalogo");
-                if (!grid) return;
+            function construirCatalogoItems() {
+                const rawLista = typeof obtenerProductosCatalogo === "function"
+                    ? obtenerProductosCatalogo()
+                    : [];
 
-                grid.querySelectorAll(".card").forEach((card) => {
-                    if (card.dataset.accionesListas === "1") return;
-                    card.dataset.accionesListas = "1";
+                catalogoItems = rawLista.map((prod, indexOriginal) => {
+                    const nombre = String(prod?.nombre || "Pieza artesanal");
+                    const categoria = String(prod?.categoria || "Cerámica");
+                    const imagen = resolverImagen(prod);
+                    const precio = extraerPrecio(prod);
+                    const stockNum = prod?.stock !== undefined ? Math.max(0, parseInt(prod.stock, 10) || 0) : 10;
+                    const enStock = stockNum > 0;
+                    const textoBusqueda = `${nombre} ${categoria} ${imagen}`.toLowerCase();
 
-                    const enlacesBotones = Array.from(card.querySelectorAll("a, button"));
-                    enlacesBotones.forEach((el) => {
-                        const txt = (el.textContent || "").toLowerCase();
-                        if (txt.includes("comprar") || txt.includes("pedir") || txt.includes("añadir")) {
-                            el.addEventListener("click", function (ev) {
-                                if (el.tagName === "A") {
-                                    ev.preventDefault();
-                                }
-                                agregarProductoAlPedido(card);
-                            });
-                        } else if (txt.includes("detalle") || txt.includes("ver producto")) {
-                            el.addEventListener("click", function () {
-                                const titulo = (card.querySelector(".card-title, h5, h6")?.textContent || "Pieza artesanal").trim();
-                                const precio = extraerPrecio(card);
-                                const imgSrc = card.querySelector("img")?.getAttribute("src") || "";
-                                localStorage.setItem("producto_seleccionado_detalle", JSON.stringify({
-                                    nombre: titulo,
-                                    precio: precio,
-                                    imagen: imgSrc
-                                }));
-                            });
-                        }
-                    });
+                    return {
+                        prod,
+                        indexOriginal,
+                        nombre,
+                        categoria,
+                        imagen,
+                        precio,
+                        stockNum,
+                        enStock,
+                        textoBusqueda
+                    };
                 });
+            }
+
+            function crearTarjetaProducto(item) {
+                const col = document.createElement("div");
+                col.className = "col-md-4 mb-3";
+
+                const onErrorAttr = typeof manejarErrorImagenCatalogo === "function"
+                    ? `data-fallback-step="0" onerror="manejarErrorImagenCatalogo(this);"`
+                    : `onerror="this.onerror=null; this.src='assets/Catalogo/plato_artesanal.png';"`;
+
+                col.innerHTML = `
+                    <div class="card border-0 shadow-sm h-100">
+                        <img src="${item.imagen}" class="card-img-top img-pieza-catalogo" alt="${item.nombre}" ${onErrorAttr}>
+                        <div class="card-body text-center p-3 d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="card-title fw-bold fs-6 mt-1">${item.nombre}</h5>
+                                <p class="card-text text-muted small mb-1">${item.categoria}</p>
+                                <span class="badge ${item.enStock ? "bg-light text-dark" : "bg-danger"} mb-2">
+                                    ${item.enStock ? "Stock: " + item.stockNum : "Agotado"}
+                                </span>
+                                <h6 class="fw-bold text-success mb-3">S/ ${item.precio.toFixed(2)}</h6>
+                            </div>
+                            <div>
+                                <a href="detalle.html?prod=${encodeURIComponent(item.nombre)}" class="btn btn-outline-dark btn-sm w-100 mb-2 btn-ver-detalle">Ver detalle &rarr;</a>
+                                <button type="button" class="btn ${item.enStock ? "btn-custom-orange text-white" : "btn-secondary disabled"} btn-sm w-100 btn-pedir-pieza" ${item.enStock ? "" : "disabled"}>
+                                    ${item.enStock ? "Comprar / Pedir" : "Sin stock"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                col.querySelector(".btn-ver-detalle")?.addEventListener("click", function () {
+                    localStorage.setItem("producto_seleccionado_detalle", JSON.stringify({
+                        nombre: item.nombre,
+                        precio: item.precio,
+                        categoria: item.categoria,
+                        stock: item.stockNum,
+                        imagen: item.imagen
+                    }));
+                });
+
+                col.querySelector(".btn-pedir-pieza")?.addEventListener("click", function () {
+                    if (!item.enStock) return;
+                    if (typeof comprarProducto === "function") {
+                        comprarProducto(item.indexOriginal);
+                    } else {
+                        agregarProductoAlPedido(item.prod, item.indexOriginal);
+                    }
+                });
+
+                return col;
             }
 
             function aplicarFiltrosYOrden() {
                 const grid = document.getElementById("gridProductosCatalogo");
                 if (!grid) return;
-
-                if (tarjetasOriginales.length === 0) {
-                    tarjetasOriginales = Array.from(grid.children).map((col) => ({
-                        col: col,
-                        card: col.querySelector(".card") || col,
-                        texto: (col.innerText || "").toLowerCase(),
-                        precio: extraerPrecio(col),
-                        enStock: extraerStock(col)
-                    }));
-                }
 
                 const textoBusqueda = (
                     document.getElementById("inputBuscarCatalogo")?.value ||
@@ -344,13 +392,12 @@
                 ).trim().toLowerCase();
 
                 const orden = document.getElementById("selectOrdenCatalogo")?.value || "default";
-
                 const tiposMarcados = Array.from(document.querySelectorAll(".filtro-tipo:checked")).map((cb) => cb.value.toLowerCase());
                 const esmaltesMarcados = Array.from(document.querySelectorAll(".filtro-esmalte:checked")).map((cb) => cb.value.toLowerCase());
                 const stocksMarcados = Array.from(document.querySelectorAll(".filtro-stock:checked")).map((cb) => cb.value);
 
-                const filtrados = tarjetasOriginales.filter((item) => {
-                    if (textoBusqueda && !item.texto.includes(textoBusqueda)) {
+                const filtrados = catalogoItems.filter((item) => {
+                    if (textoBusqueda && !item.textoBusqueda.includes(textoBusqueda)) {
                         return false;
                     }
 
@@ -360,20 +407,20 @@
                             boles: ["bol", "tazón", "tazon", "hondo"],
                             tazas: ["taza", "jarra", "tetera"],
                             fuentes: ["fuente", "bandeja", "juego"],
-                            accesorios: ["azucarera", "accesorio", "pieza", "juego"]
+                            accesorios: ["azucarera", "accesorio", "pieza", "juego", "corazones"]
                         };
                         const palabras = mapaCategoria[categoriaActiva] || [categoriaActiva];
-                        const coincideCat = palabras.some((p) => item.texto.includes(p));
+                        const coincideCat = palabras.some((p) => item.textoBusqueda.includes(p));
                         if (!coincideCat) return false;
                     }
 
                     if (tiposMarcados.length > 0) {
-                        const coincideTipo = tiposMarcados.some((t) => item.texto.includes(t));
+                        const coincideTipo = tiposMarcados.some((t) => item.textoBusqueda.includes(t));
                         if (!coincideTipo) return false;
                     }
 
                     if (esmaltesMarcados.length > 0) {
-                        const coincideEsmalte = esmaltesMarcados.some((e) => item.texto.includes(e));
+                        const coincideEsmalte = esmaltesMarcados.some((e) => item.textoBusqueda.includes(e));
                         if (!coincideEsmalte) return false;
                     }
 
@@ -407,7 +454,7 @@
                     `;
                     document.getElementById("btnResetVacio")?.addEventListener("click", limpiarTodo);
                 } else {
-                    filtrados.forEach((item) => grid.appendChild(item.col));
+                    filtrados.forEach((item) => grid.appendChild(crearTarjetaProducto(item)));
                 }
 
                 const contadorRes = document.getElementById("contadorResultadosCatalogo");
@@ -443,17 +490,31 @@
                 aplicarFiltrosYOrden();
             }
 
-            window.addEventListener("load", function () {
+            function restaurarCatalogoBase() {
+                localStorage.removeItem("listaProductosAdmin");
+                construirCatalogoItems();
+                limpiarTodo();
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
                 if (typeof aplicarDatosEmpresa === "function") {
                     aplicarDatosEmpresa();
                 }
-                if (typeof cargarProductosTienda === "function") {
-                    cargarProductosTienda("gridProductosCatalogo");
+
+                const params = new URLSearchParams(window.location.search || "");
+                const queryParam = params.get("q");
+                if (queryParam) {
+                    const inpCat = document.getElementById("inputBuscarCatalogo");
+                    const inpHdr = document.getElementById("buscadorHeaderCatalogo");
+                    if (inpCat) inpCat.value = queryParam;
+                    if (inpHdr) inpHdr.value = queryParam;
                 }
 
+                construirCatalogoItems();
                 actualizarContadorPedido();
-                prepararAccionesTarjetas();
                 aplicarFiltrosYOrden();
+
+                document.getElementById("btnRecargarCatalogoBase")?.addEventListener("click", restaurarCatalogoBase);
 
                 document.getElementById("inputBuscarCatalogo")?.addEventListener("input", function (e) {
                     const hdr = document.getElementById("buscadorHeaderCatalogo");
