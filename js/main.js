@@ -5,9 +5,13 @@
 const DATOS_EMPRESA_DEFAULT = {
     nombreComercial: "Colores & Creaciones",
     razonSocial: "Marino Lulayco - Cerámica Utilitaria",
-    direccion: "Av. Artesanos 450, Lima",
+    artesano: "Marino Lulayco Dilas · Ceramista - Artesano",
+    direccion: "Av. Héroes del Cenepa #1559, Cajamarca - Perú",
     telefono: "+51 959 469 543",
-    correo: "lulaycodilas@yahoo.com"
+    correo: "lulaycodilas@yahoo.com",
+    tiktok: "colores_creaciones",
+    facebook: "Cerámica - Marino Lulayco",
+    instagram: "ceramica_marinolulayco"
 };
 
 const IMAGENES_CATALOGO_DEFAULT = {
@@ -17,7 +21,34 @@ const IMAGENES_CATALOGO_DEFAULT = {
 };
 
 function obtenerDatosEmpresa() {
-    return JSON.parse(localStorage.getItem("datosEmpresaColores&Creaciones")) || DATOS_EMPRESA_DEFAULT;
+    const guardado = JSON.parse(localStorage.getItem("datosEmpresaColores&Creaciones"));
+    if (!guardado || typeof guardado !== "object") {
+        return { ...DATOS_EMPRESA_DEFAULT };
+    }
+
+    const nombreLimpio = typeof guardado.nombreComercial === "string" ? guardado.nombreComercial.trim() : "";
+    const razonLimpia = typeof guardado.razonSocial === "string" ? guardado.razonSocial.trim() : "";
+    const direccionLimpia = typeof guardado.direccion === "string" ? guardado.direccion.trim() : "";
+
+    // Si en localStorage quedó el nombre anterior de plantilla o la dirección anterior, priorizamos los datos actuales
+    const esNombreObsoleto =
+        nombreLimpio.toLowerCase() === "vajillas y chaskas" ||
+        nombreLimpio.toLowerCase() === "vajilla y chaskas";
+
+    const esDireccionObsoleta =
+        direccionLimpia.toLowerCase() === "av. artesanos 450, lima";
+
+    return {
+        nombreComercial: !nombreLimpio || esNombreObsoleto ? DATOS_EMPRESA_DEFAULT.nombreComercial : nombreLimpio,
+        razonSocial: razonLimpia || DATOS_EMPRESA_DEFAULT.razonSocial,
+        artesano: (typeof guardado.artesano === "string" && guardado.artesano.trim()) || DATOS_EMPRESA_DEFAULT.artesano,
+        direccion: !direccionLimpia || esDireccionObsoleta ? DATOS_EMPRESA_DEFAULT.direccion : direccionLimpia,
+        telefono: (typeof guardado.telefono === "string" && guardado.telefono.trim()) || DATOS_EMPRESA_DEFAULT.telefono,
+        correo: (typeof guardado.correo === "string" && guardado.correo.trim()) || DATOS_EMPRESA_DEFAULT.correo,
+        tiktok: (typeof guardado.tiktok === "string" && guardado.tiktok.trim()) || DATOS_EMPRESA_DEFAULT.tiktok,
+        facebook: (typeof guardado.facebook === "string" && guardado.facebook.trim()) || DATOS_EMPRESA_DEFAULT.facebook,
+        instagram: (typeof guardado.instagram === "string" && guardado.instagram.trim()) || DATOS_EMPRESA_DEFAULT.instagram
+    };
 }
 
 function guardarDatosEmpresa(nuevosDatos) {
@@ -27,14 +58,60 @@ function guardarDatosEmpresa(nuevosDatos) {
     aplicarDatosEmpresa();
 }
 
+function actualizarEnlacesContacto(data) {
+    const direccionTexto = data.direccion || DATOS_EMPRESA_DEFAULT.direccion;
+    const telefonoTexto = data.telefono || DATOS_EMPRESA_DEFAULT.telefono;
+    const correoTexto = data.correo || DATOS_EMPRESA_DEFAULT.correo;
+    const nombreEmpresa = data.nombreComercial || DATOS_EMPRESA_DEFAULT.nombreComercial;
+
+    const linkSede = document.getElementById("link-sede");
+    if (linkSede) {
+        linkSede.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccionTexto)}`;
+    }
+
+    const linkWhatsapp = document.getElementById("link-whatsapp");
+    if (linkWhatsapp) {
+        const soloDigitos = String(telefonoTexto).replace(/\D/g, "");
+        const mensaje = encodeURIComponent(`Hola ${nombreEmpresa}, quisiera consultar sobre sus piezas de cerámica.`);
+        linkWhatsapp.href = `https://wa.me/${soloDigitos}?text=${mensaje}`;
+    }
+
+    const linkCorreo = document.getElementById("link-correo");
+    if (linkCorreo) {
+        const asunto = encodeURIComponent(`Consulta - ${nombreEmpresa}`);
+        linkCorreo.href = `mailto:${correoTexto}?subject=${asunto}`;
+    }
+
+    const linkTiktok = document.getElementById("link-tiktok");
+    if (linkTiktok) {
+        const usuarioTiktok = (data.tiktok || DATOS_EMPRESA_DEFAULT.tiktok).replace(/^@/, "").trim();
+        linkTiktok.href = `https://www.tiktok.com/@${encodeURIComponent(usuarioTiktok)}`;
+    }
+
+    const linkInstagram = document.getElementById("link-instagram");
+    if (linkInstagram) {
+        const usuarioIg = (data.instagram || DATOS_EMPRESA_DEFAULT.instagram).replace(/^@/, "").trim();
+        linkInstagram.href = `https://www.instagram.com/${encodeURIComponent(usuarioIg)}/`;
+    }
+
+    const linkFacebook = document.getElementById("link-facebook");
+    if (linkFacebook) {
+        const textoFb = data.facebook || DATOS_EMPRESA_DEFAULT.facebook;
+        linkFacebook.href = `https://www.facebook.com/search/top/?q=${encodeURIComponent(textoFb)}`;
+    }
+}
+
 function aplicarDatosEmpresa() {
     const data = obtenerDatosEmpresa();
 
     document.querySelectorAll("[data-empresa='nombre']").forEach(el => {
         el.textContent = data.nombreComercial;
     });
-    document.querySelectorAll("[data-empresa='razon']").forEach(el => {
+    document.querySelectorAll("[data-empresa='razon'], [data-empresa='marcaSecundaria'], [data-empresa='subtitulo']").forEach(el => {
         el.textContent = data.razonSocial;
+    });
+    document.querySelectorAll("[data-empresa='artesano']").forEach(el => {
+        el.textContent = data.artesano;
     });
     document.querySelectorAll("[data-empresa='direccion']").forEach(el => {
         el.textContent = data.direccion;
@@ -45,6 +122,17 @@ function aplicarDatosEmpresa() {
     document.querySelectorAll("[data-empresa='correo']").forEach(el => {
         el.textContent = data.correo;
     });
+    document.querySelectorAll("[data-empresa='tiktok']").forEach(el => {
+        el.textContent = data.tiktok;
+    });
+    document.querySelectorAll("[data-empresa='facebook']").forEach(el => {
+        el.textContent = data.facebook;
+    });
+    document.querySelectorAll("[data-empresa='instagram']").forEach(el => {
+        el.textContent = data.instagram;
+    });
+
+    actualizarEnlacesContacto(data);
 }
 
 function obtenerImagenCatalogo(producto) {
