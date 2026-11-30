@@ -50,7 +50,6 @@
             <!-- Acciones -->
             <div class="d-flex align-items-center gap-2">
                 <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoEnvio">0</span>)</a>
-                <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
         <!-- Menú de Enlaces Vinculados (Destacado en Envío) -->
@@ -307,9 +306,9 @@
                     </ul>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="fw-bold text-warning mb-3">Administración</h6>
-                    <p class="text-white-50 small">¿Eres parte del equipo? Ingresa al panel de control con control de roles.</p>
-                    <a href="admin/login.html" class="btn btn-outline-warning btn-sm">Acceso Admin</a>
+                    <h6 class="fw-bold text-warning mb-3">Atención al cliente</h6>
+                    <p class="text-white-50 small">¿Necesitas ayuda con tu envío o pedido personalizado? Escríbenos directamente.</p>
+                    <a href="contacto.html" class="btn btn-outline-warning btn-sm">Ir a contacto</a>
                 </div>
             </div>
         </div>
@@ -511,6 +510,9 @@
                     const totalFinal = subtotalProductos + tarifaEnvioActual;
                     const codigoOrden = `VYC-${Date.now().toString().slice(-6)}`;
                     const viaTexto = metodoEntregaActual === "taller" ? "Recojo en taller" : "Envío a domicilio";
+                    const distrito = document.getElementById("select-distrito")?.value || "Trujillo";
+                    const provincia = document.getElementById("select-provincia")?.value || "Trujillo";
+                    const region = document.getElementById("select-region")?.value || "La Libertad";
 
                     const ordenRegistrada = {
                         codigo: codigoOrden,
@@ -520,40 +522,41 @@
                         via: viaTexto,
                         direccion: metodoEntregaActual === "taller"
                             ? (empresa.direccion || "Av. Artesanos 450, Lima")
-                            : `${direccion}, ${document.getElementById("select-distrito")?.value || "Trujillo"}`,
+                            : `${direccion}, ${distrito}, ${provincia}, ${region}`,
                         referencia,
                         metodoPago: metodoPagoActual,
                         subtotal: subtotalProductos,
-                        envio: tarifaEnvioActual,
+                        tarifaEnvio: tarifaEnvioActual,
                         total: totalFinal,
+                        cantidadArticulos,
                         fecha: new Date().toLocaleString("es-PE")
                     };
 
-                    localStorage.setItem("ultima_orden_confirmada", JSON.stringify(ordenRegistrada));
-                    localStorage.removeItem("pedido_colores_creaciones");
-                    localStorage.removeItem("resumen_pedido_calculado");
-
-                    const spanHeader = document.getElementById("contadorPedidoEnvio");
-                    if (spanHeader) spanHeader.textContent = "0";
+                    try {
+                        const ordenes = JSON.parse(localStorage.getItem("ordenes_colores_creaciones") || "[]");
+                        const lista = Array.isArray(ordenes) ? ordenes : [];
+                        lista.push(ordenRegistrada);
+                        localStorage.setItem("ordenes_colores_creaciones", JSON.stringify(lista));
+                        localStorage.setItem("ultima_orden_colores_creaciones", JSON.stringify(ordenRegistrada));
+                    } catch (err) {
+                        // Continúa mostrando la confirmación visual
+                    }
 
                     actualizarPasoEnvio(3);
 
                     if (confirmationBox) {
                         confirmationBox.innerHTML = `
-                            <div class="alert alert-success shadow-sm p-3 mt-3">
-                                <h5 class="alert-heading fw-bold">🎉 ¡Pago y Pedido Activado y Aceptado! (Orden #${codigoOrden})</h5>
-                                <p class="mb-1 small">Estimado/a <strong>${nombre}</strong>, tu orden en <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong> por <strong>S/ ${totalFinal.toFixed(2)}</strong> (${viaTexto}) ha sido activada y aceptada exitosamente.</p>
-                                <hr class="my-2">
-                                <p class="mb-0 extra-small text-muted">Hemos enviado los detalles de seguimiento y la guía de transporte al correo: <strong>${correo}</strong>.</p>
+                            <div class="alert alert-success py-3 px-3 small mb-0">
+                                <strong>¡Orden activada y registrada (#${codigoOrden})!</strong><br>
+                                Cliente: <strong>${nombre}</strong> · Método de pago: <strong>${metodoPagoActual.toUpperCase()}</strong> · Total: <strong>S/ ${totalFinal.toFixed(2)}</strong>.<br>
+                                Entrega: <strong>${viaTexto}</strong> (${ordenRegistrada.direccion}).
                             </div>
                         `;
-                        confirmationBox.scrollIntoView({ behavior: "smooth" });
                     }
                 });
             }
         });
     </script>
-    <script src="js/main.js"></script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>
 </html>

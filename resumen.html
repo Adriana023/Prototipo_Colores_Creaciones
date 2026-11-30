@@ -53,7 +53,6 @@
             <!-- Acciones -->
             <div class="d-flex align-items-center gap-2">
                 <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorHeaderResumen">0</span>)</a>
-                <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
         <!-- Menú de Enlaces Vinculados (Destacado en Resumen) -->
@@ -201,7 +200,6 @@
                         <li class="mb-1">📍 <span data-empresa="direccion">Av. Artesanos 450, Lima</span></li>
                         <li class="mb-1">💬 WhatsApp: <span data-empresa="telefono">+51 987 654 321</span></li>
                         <li class="mb-1">✉️ Correo: <span data-empresa="correo">hola@coloresycreaciones.com</span></li>
-                        <li class="mt-2"><a href="admin/login.html" class="btn btn-outline-warning btn-sm extra-small">Acceso Admin</a></li>
                     </ul>
                 </div>
             </div>
@@ -550,26 +548,27 @@
                 cargarItems();
                 renderizarPedido();
 
-                const estadoSync = document.getElementById("estadoSincronizacionResumen");
-                if (estadoSync) {
-                    estadoSync.textContent = "Sincronizado con tu pedido";
-                }
-
                 document.getElementById("buscadorResumen")?.addEventListener("input", renderizarPedido);
 
                 document.getElementById("btnVaciarPedido")?.addEventListener("click", function () {
-                    if (itemsPedido.length === 0) return;
                     itemsPedido = [];
                     indiceEditando = null;
                     guardarItems();
                     renderizarPedido();
-                    mostrarAviso("Se vaciaron las piezas del pedido actual.", "secondary");
+                    mostrarAviso("Se vació el pedido actual.", "warning");
                 });
 
-                document.getElementById("btnProcederEnvio")?.addEventListener("click", function () {
-                    guardarItems();
-                    actualizarTotales();
+                document.getElementById("btnProcederEnvio")?.addEventListener("click", function (e) {
+                    if (itemsPedido.length === 0) {
+                        e.preventDefault();
+                        mostrarAviso("Tu pedido está vacío. Añade al menos una pieza antes de continuar al envío.", "warning");
+                    }
                 });
+
+                const estadoSync = document.getElementById("estadoSincronizacionResumen");
+                if (estadoSync) {
+                    estadoSync.textContent = "Sincronizado con tu pedido";
+                }
             });
         })();
     </script>

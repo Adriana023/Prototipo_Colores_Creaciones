@@ -66,7 +66,7 @@
 
             <!-- Carrito / Acciones -->
             <div>
-                <a href="resumen.html" class="btn btn-outline-secondary btn-sm me-2">🛒 Mi pedido (<span id="contadorPedidoContacto">0</span>)</a>
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm me-2">🛒 Mi pedido (<span id="contadorPedidoContacto" data-contador-pedido>0</span>)</a>
             </div>
         </div>
 
@@ -241,14 +241,14 @@
             </div>
         </div>
 
-        <!-- Sección de Dos Columnas: Ubicación + Formulario Verde -->
-        <div id="seccion-ubicacion" class="row g-4 my-5">
-            <!-- Columna Izquierda: Ubicación del taller -->
-            <div class="col-lg-5">
-                <h4 class="fw-bold text-dark mb-3">Ven a conocer el oficio.</h4>
+        <!-- Sección de Dos Columnas: Ubicación y Horarios + Formulario Verde -->
+        <div id="seccion-ubicacion" class="row g-4 my-5 align-items-stretch">
+            <!-- Columna Izquierda: Ubicación y Horarios del taller -->
+            <div class="col-lg-5 d-flex flex-column gap-3">
+                <h4 class="fw-bold text-dark mb-1">Ven a conocer el oficio.</h4>
                 
                 <!-- Cuadro Amarillo de Ubicación -->
-                <div class="bg-custom-yellow p-4 rounded shadow-sm mb-4">
+                <div class="bg-custom-yellow p-4 rounded shadow-sm">
                     <div class="d-flex align-items-center mb-2">
                         <span class="fs-5 me-2">📍</span>
                         <h5 class="fw-bold text-dark mb-0" data-empresa="direccion">Av. Héroes del Cenepa #1559, Cajamarca - Perú</h5>
@@ -258,122 +258,142 @@
                        href="https://www.google.com/maps/search/?api=1&query=Av.+H%C3%A9roes+del+Cenepa+%231559%2C+Cajamarca+-+Per%C3%BA"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="text-dark fw-bold extra-small text-decoration-none">
+                       class="btn btn-dark btn-sm fw-bold">
                         Solicitar ubicación y horarios &rarr;
                     </a>
                 </div>
 
-                <!-- Imagen del artesano trabajando (completa y con mayor tamaño) -->
-                <div class="bg-light rounded shadow-sm p-2 mb-2 text-center">
-                    <img src="assets/artesano_pintando.png"
-                         alt="Marino Lulayco pintando a mano una pieza de cerámica en el taller"
-                         class="img-fluid rounded"
-                         style="max-height: 290px; width: auto; object-fit: contain;"
-                         onerror="this.onerror=null; this.src='assets/Catalogo/artesano_pintando.png';">
+                <!-- Tarjeta de Horarios y Atención -->
+                <div class="bg-light border p-4 rounded shadow-sm flex-grow-1">
+                    <span class="badge bg-warning text-dark mb-2">HORARIOS DE ATENCIÓN</span>
+                    <h6 class="fw-bold text-dark mb-3">Cuándo visitar o escribirnos</h6>
+                    <ul class="list-unstyled small text-muted mb-3">
+                        <li class="mb-2"><strong class="text-dark">Lunes a sábado:</strong> 9:00 a. m. – 6:00 p. m.</li>
+                        <li class="mb-2"><strong class="text-dark">Talleres vivenciales:</strong> Con reserva previa para grupos, jóvenes y visitantes.</li>
+                        <li class="mb-0"><strong class="text-dark">Pedidos y cotizaciones:</strong> Atención por WhatsApp o correo en menos de 24 h.</li>
+                    </ul>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="talleres.html" class="btn btn-outline-dark btn-sm">Ver talleres</a>
+                        <a href="personalizar.html" class="btn btn-custom-orange btn-sm fw-semibold">Personalizar pieza</a>
+                    </div>
                 </div>
-                <p class="text-muted extra-small">Un espacio pensado para explorar nuestra propuesta gastronómica y de piezas hechas a mano para compartir.</p>
-                <a href="talleres.html" class="text-custom-orange extra-small fw-bold text-decoration-none">Explorar talleres y turismo vivencial &rarr;</a>
             </div>
 
-            <!-- Columna Derecha: Formulario Verde (Cuéntanos qué tienes en mente) -->
+            <!-- Columna Derecha: Formulario Verde de Consulta -->
             <div class="col-lg-7">
-                <div class="bg-custom-green-light p-4 rounded shadow-sm border border-success border-opacity-25">
-                    <h4 class="fw-bold text-dark mb-1">Cuéntanos qué tienes en mente.</h4>
-                    <p class="text-muted extra-small mb-4">Pero cuéntanos sobre nuestras políticas o manda tu visión. * Campos obligatorios.</p>
+                <div class="bg-custom-green-light border border-success-subtle p-4 rounded shadow-sm h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="text-custom-green extra-small text-uppercase fw-bold">ESCRÍBENOS DIRECTAMENTE</span>
+                        <h4 class="fw-bold text-dark mt-1 mb-2">Consulta sobre piezas, juegos o visitas</h4>
+                        <p class="text-muted small mb-3">Completa tus datos y te ayudaremos a elegir vajillas, coordinar una visita al taller o resolver dudas sobre envíos y cuidado.</p>
 
-                    <form id="formulario-contacto" novalidate>
-                        <div class="row g-3 mb-3">
+                        <div id="alertaFormularioContacto"></div>
+
+                        <form id="formContactoTaller" class="row g-3">
                             <div class="col-md-6">
-                                <label for="input-nombre-contacto" class="form-label extra-small fw-bold">Nombre y apellidos *</label>
-                                <input id="input-nombre-contacto" type="text" class="form-control form-control-sm bg-white" placeholder="Tu nombre" required>
+                                <label for="campoNombreContacto" class="form-label small fw-bold text-dark">Nombre</label>
+                                <input type="text" id="campoNombreContacto" class="form-control form-control-sm" placeholder="Tu nombre completo" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="input-correo" class="form-label extra-small fw-bold">Correo electrónico *</label>
-                                <input id="input-correo" type="email" class="form-control form-control-sm bg-white" placeholder="lulaycodilas@yahoo.com" required>
+                                <label for="campoMedioContacto" class="form-label small fw-bold text-dark">Correo o teléfono</label>
+                                <input type="text" id="campoMedioContacto" class="form-control form-control-sm" placeholder="correo@ejemplo.com o +51..." required>
                             </div>
-                        </div>
+                            <div class="col-md-6">
+                                <label for="campoAsuntoContacto" class="form-label small fw-bold text-dark">Motivo</label>
+                                <select id="campoAsuntoContacto" class="form-select form-select-sm">
+                                    <option value="Consulta de piezas o catálogo" selected>Consulta de piezas o catálogo</option>
+                                    <option value="Visita al taller">Visita al taller</option>
+                                    <option value="Taller vivencial">Taller vivencial</option>
+                                    <option value="Pedido personalizado">Pedido personalizado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="campoPreferenciaRespuesta" class="form-label small fw-bold text-dark">Prefieres respuesta por</label>
+                                <select id="campoPreferenciaRespuesta" class="form-select form-select-sm">
+                                    <option value="WhatsApp" selected>WhatsApp</option>
+                                    <option value="Correo electrónico">Correo electrónico</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="campoMensajeContacto" class="form-label small fw-bold text-dark">Mensaje</label>
+                                <textarea id="campoMensajeContacto" class="form-control form-control-sm" rows="3" placeholder="Cuéntanos qué pieza te interesa, cantidad o fecha en la que deseas visitar..." required></textarea>
+                            </div>
+                            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
+                                <button type="submit" class="btn btn-success btn-sm px-4 py-2 fw-bold">Enviar consulta</button>
+                                <span class="text-muted extra-small">También puedes escribirnos a <strong class="text-dark">lulaycodilas@yahoo.com</strong></span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-                        <div class="mb-3">
-                            <label for="select-asunto-contacto" class="form-label extra-small fw-bold">¿Sobre qué respuesta buscas? *</label>
-                            <select id="select-asunto-contacto" class="form-select form-select-sm bg-white">
-                                <option value="Pedidos de vajillas" selected>Pedidos de vajillas</option>
-                                <option value="Personalización a medida">Personalización a medida</option>
-                                <option value="Talleres y experiencias">Talleres y experiencias</option>
-                                <option value="Ventas al por mayor / Restaurantes">Ventas al por mayor / Restaurantes</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="input-telefono" class="form-label extra-small fw-bold">WhatsApp (opcional)</label>
-                            <input id="input-telefono" type="tel" class="form-control form-control-sm bg-white" placeholder="+51 959 469 543">
-                        </div>
-
-                        <div class="mb-4">
-                            <label for="input-mensaje-contacto" class="form-label extra-small fw-bold">Tu mensaje *</label>
-                            <textarea id="input-mensaje-contacto" class="form-control form-control-sm bg-white" rows="4" placeholder="Cuéntanos el detalle de tu consulta o propuesta personalizada..." required></textarea>
-                        </div>
-
-                        <div id="mensaje-envio-contacto" class="mb-3"></div>
-
-                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                            <span class="text-muted extra-small">Protegemos tus datos conforme a nuestra política de privacidad.</span>
-                            <button type="submit" class="btn btn-custom-orange px-4 py-2 fw-bold extra-small">Enviar mensaje &rarr;</button>
-                        </div>
-                    </form>
-                    <p class="text-muted extra-small mt-3 mb-0">Enviando este formulario aceptas que el equipo de <span data-empresa="nombre">Colores &amp; Creaciones</span> procese tus datos para responder a tu consulta.</p>
+        <!-- Preguntas frecuentes rápidas -->
+        <div class="my-5 pt-2">
+            <h5 class="fw-bold text-dark mb-3">Preguntas frecuentes del taller</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="p-3 border rounded bg-light h-100">
+                        <h6 class="fw-bold text-dark small mb-1">¿Cómo agendo una visita o taller?</h6>
+                        <p class="text-muted extra-small mb-0">Escríbenos por el formulario o por WhatsApp indicando el día y cuántas personas asistirían para coordinar disponibilidad.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 border rounded bg-light h-100">
+                        <h6 class="fw-bold text-dark small mb-1">¿Hacen juegos o piezas a pedido?</h6>
+                        <p class="text-muted extra-small mb-0">Sí. Puedes explorar nuestro catálogo o usar la sección de personalización para consultar acabados y tiempos de entrega.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 border rounded bg-light h-100">
+                        <h6 class="fw-bold text-dark small mb-1">¿Dónde está ubicado el taller?</h6>
+                        <p class="text-muted extra-small mb-0">En Av. Héroes del Cenepa #1559, Cajamarca - Perú. Puedes abrir la dirección directa en Google Maps desde la tarjeta de sede.</p>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Pie de Página Azul Oscuro Completo -->
+    <!-- Pie de Página (Footer azul oscuro) -->
     <footer class="bg-custom-blue text-white py-5 mt-5">
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="logo-chaskas-nav" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></span>
                         <div class="lh-1">
                             <h5 class="fw-bold mb-1" data-empresa="nombre">Colores &amp; Creaciones</h5>
                             <small class="text-warning fw-semibold" data-empresa="razon">Marino Lulayco - Cerámica Utilitaria</small>
                         </div>
                     </div>
-                    <p class="text-white-50 extra-small">La propuesta de <span data-empresa="nombre">Colores &amp; Creaciones</span> une las vajillas artesanales y experiencias alrededor de la cerámica.</p>
-                    <a href="contacto.html" class="text-warning extra-small text-decoration-none">¿Dudas? Escríbenos directamente &rarr;</a>
+                    <p class="text-white-50 small">Piezas de cerámica utilitaria y decorativa hechas a mano con dedicación en cada detalle para tu hogar.</p>
+                    <p class="text-white-50 small mb-0">&copy; 2026 <span data-empresa="nombre">Colores &amp; Creaciones</span>. Todos los derechos reservados.</p>
                 </div>
                 <div class="col-md-2">
-                    <h6 class="fw-bold text-warning small mb-3">Navegación directa</h6>
-                    <ul class="list-unstyled extra-small">
-                        <li class="mb-1"><a href="Index.html" class="text-white-50 text-decoration-none">Inicio</a></li>
-                        <li class="mb-1"><a href="catalogo.html" class="text-white-50 text-decoration-none">Catálogo por unidad</a></li>
-                        <li class="mb-1"><a href="juegos.html" class="text-white-50 text-decoration-none">Juegos de vajilla</a></li>
-                        <li class="mb-1"><a href="personalizar.html" class="text-white-50 text-decoration-none">Personalización</a></li>
+                    <h6 class="fw-bold text-warning mb-3">Navegación</h6>
+                    <ul class="list-unstyled small">
+                        <li><a href="Index.html" class="text-white-50 text-decoration-none">Inicio</a></li>
+                        <li><a href="catalogo.html" class="text-white-50 text-decoration-none">Catálogo</a></li>
+                        <li><a href="personalizar.html" class="text-white-50 text-decoration-none">Personalizar</a></li>
+                        <li><a href="talleres.html" class="text-white-50 text-decoration-none">Talleres</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="fw-bold text-warning small mb-3">Acerca de nosotros</h6>
-                    <ul class="list-unstyled extra-small">
-                        <li class="mb-1"><a href="contacto.html" class="text-white-50 text-decoration-none">Sobre el taller y equipo</a></li>
-                        <li class="mb-1"><a href="materiales.html" class="text-white-50 text-decoration-none">Oficio y calidad</a></li>
-                        <li class="mb-1"><a href="talleres.html" class="text-white-50 text-decoration-none">Alianzas y talleres</a></li>
-                        <li class="mb-1"><a href="contacto.html" class="text-white-50 text-decoration-none">Atención a clientes</a></li>
+                    <h6 class="fw-bold text-warning mb-3">Contacto</h6>
+                    <ul class="list-unstyled small text-white-50">
+                        <li>📍 <span data-empresa="direccion">Av. Héroes del Cenepa #1559, Cajamarca - Perú</span></li>
+                        <li>📞 <span data-empresa="telefono">+51 959 469 543</span></li>
+                        <li>✉️ <span data-empresa="correo">lulaycodilas@yahoo.com</span></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="fw-bold text-warning small mb-3">Atención al cliente</h6>
-                    <ul class="list-unstyled extra-small text-white-50">
-                        <li class="mb-1">📍 <span data-empresa="direccion">Av. Héroes del Cenepa #1559, Cajamarca - Perú</span></li>
-                        <li class="mb-1">💬 WhatsApp: <span data-empresa="telefono">+51 959 469 543</span></li>
-                        <li class="mb-1">✉️ Correo: <span data-empresa="correo">lulaycodilas@yahoo.com</span></li>
-                        <li class="mb-1">📱 IG: <span data-empresa="instagram">ceramica_marinolulayco</span> · TikTok: <span data-empresa="tiktok">colores_creaciones</span></li>
-                        <li class="mt-2"><a href="admin/login.html" class="btn btn-outline-warning btn-sm extra-small">Acceso Admin</a></li>
-                    </ul>
+                    <h6 class="fw-bold text-warning mb-3">Atención al cliente</h6>
+                    <p class="text-white-50 small">¿Necesitas ayuda con tu pedido o consulta sobre nuestras piezas?</p>
+                    <a href="contacto.html" class="btn btn-outline-warning btn-sm">Ir a contacto</a>
+                    <div class="mt-2">
+                        <a href="admin/login.html" class="text-white-50 text-decoration-none opacity-50" style="font-size: 0.72rem;">Dashboard</a>
+                    </div>
                 </div>
-            </div>
-            
-            <div class="border-top border-secondary mt-4 pt-3 d-flex justify-content-between flex-wrap extra-small text-white-50">
-                <p class="mb-0">&copy; 2026 <span data-empresa="nombre">Colores &amp; Creaciones</span> · <span data-empresa="razon">Marino Lulayco - Cerámica Utilitaria</span> - Todos los derechos reservados.</p>
-                <p class="mb-0">Política de privacidad · Términos del servicio</p>
             </div>
         </div>
     </footer>
@@ -384,144 +404,52 @@
     <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
 
-    <!-- Funcionalidades interactivas para nosotros y contacto -->
     <script>
         (function () {
-            const DETALLES_HITOS = {
+            const detallesHitos = {
                 origen: "<strong>El origen:</strong> El oficio comenzó trabajando arcillas locales y esmaltes hechos a mano para crear objetos cotidianos cálidos y duraderos.",
-                trayectoria: "<strong>La trayectoria:</strong> Hemos perfeccionado técnicas de modelado, decoración floral y quema para atender tanto pedidos personales como proyectos gastronómicos.",
-                logros: "<strong>Los logros:</strong> Cada pieza entregada lleva el sello artesanal del taller y acompaña mesas, celebraciones y espacios vivenciales."
+                trayectoria: "<strong>La trayectoria:</strong> Consolidamos técnicas artesanales, rescatando iconografía regional y fortaleciendo el trabajo del taller.",
+                logros: "<strong>Los logros:</strong> Nuestras piezas acompañan mesas familiares, espacios gastronómicos y experiencias vivenciales en Cajamarca."
             };
 
-            function actualizarContadorPedido() {
-                const span = document.getElementById("contadorPedidoContacto");
-                if (!span) return;
-                try {
-                    const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
-                    const total = Array.isArray(pedido)
-                        ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
-                        : 0;
-                    span.textContent = String(total);
-                } catch (e) {
-                    span.textContent = "0";
+            document.querySelectorAll(".hito-historia").forEach((item) => {
+                item.addEventListener("click", function () {
+                    const key = item.dataset.hito;
+                    document.querySelectorAll(".hito-historia").forEach((el) => el.classList.remove("activo"));
+                    item.classList.add("activo");
+                    const box = document.getElementById("detalleHitoHistoria");
+                    if (box && detallesHitos[key]) {
+                        box.innerHTML = detallesHitos[key];
+                    }
+                });
+            });
+
+            const formContacto = document.getElementById("formContactoTaller");
+            const alertaBox = document.getElementById("alertaFormularioContacto");
+            formContacto?.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const nombre = document.getElementById("campoNombreContacto")?.value.trim() || "Cliente";
+                const asunto = document.getElementById("campoAsuntoContacto")?.value || "Consulta";
+                const medio = document.getElementById("campoPreferenciaRespuesta")?.value || "WhatsApp";
+
+                if (alertaBox) {
+                    alertaBox.innerHTML = `
+                        <div class="alert alert-success alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
+                            ¡Gracias, <strong>${nombre}</strong>! Recibimos tu mensaje sobre <strong>${asunto}</strong> y te responderemos por <strong>${medio}</strong>.
+                            <button type="button" class="btn-close btn-sm p-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+                    `;
                 }
-            }
-
-            function sincronizarEnlacesContacto() {
-                const empresa = typeof obtenerDatosEmpresa === "function" ? obtenerDatosEmpresa() : null;
-                if (!empresa) return;
-
-                const telLimpio = String(empresa.telefono || "51959469543").replace(/\D/g, "") || "51959469543";
-                const correoEmp = empresa.correo || "lulaycodilas@yahoo.com";
-                const dirEmp = empresa.direccion || "Av. Héroes del Cenepa #1559, Cajamarca - Perú";
-
-                const linkWa = document.getElementById("link-whatsapp");
-                if (linkWa) {
-                    const texto = encodeURIComponent(`Hola ${empresa.nombreComercial || "Colores & Creaciones"}, quisiera consultar sobre sus piezas de cerámica.`);
-                    linkWa.href = `https://wa.me/${telLimpio}?text=${texto}`;
-                }
-
-                const linkCorreo = document.getElementById("link-correo");
-                if (linkCorreo) {
-                    const asunto = encodeURIComponent(`Consulta - ${empresa.nombreComercial || "Colores & Creaciones"}`);
-                    linkCorreo.href = `mailto:${correoEmp}?subject=${asunto}`;
-                }
-
-                const queryMapa = encodeURIComponent(dirEmp);
-                const urlMapa = `https://www.google.com/maps/search/?api=1&query=${queryMapa}`;
-                const linkSede = document.getElementById("link-sede");
-                const linkUbicacion = document.getElementById("link-ubicacion-horarios");
-                if (linkSede) linkSede.href = urlMapa;
-                if (linkUbicacion) linkUbicacion.href = urlMapa;
-            }
+                formContacto.reset();
+            });
 
             document.addEventListener("DOMContentLoaded", function () {
                 if (typeof aplicarDatosEmpresa === "function") {
                     aplicarDatosEmpresa();
                 }
-
-                sincronizarEnlacesContacto();
-                actualizarContadorPedido();
-
-                document.querySelectorAll(".hito-historia").forEach((hito) => {
-                    hito.addEventListener("click", function () {
-                        document.querySelectorAll(".hito-historia").forEach((h) => h.classList.remove("activo"));
-                        hito.classList.add("activo");
-                        const clave = hito.dataset.hito || "origen";
-                        const box = document.getElementById("detalleHitoHistoria");
-                        if (box && DETALLES_HITOS[clave]) {
-                            box.innerHTML = DETALLES_HITOS[clave];
-                        }
-                    });
-                });
-
-                const form = document.getElementById("formulario-contacto");
-                const mensajeBox = document.getElementById("mensaje-envio-contacto");
-
-                form?.addEventListener("submit", function (e) {
-                    e.preventDefault();
-
-                    const nombre = (document.getElementById("input-nombre-contacto")?.value || "").trim();
-                    const correo = (document.getElementById("input-correo")?.value || "").trim();
-                    const asunto = document.getElementById("select-asunto-contacto")?.value || "Pedidos de vajillas";
-                    const telefono = (document.getElementById("input-telefono")?.value || "").trim();
-                    const mensaje = (document.getElementById("input-mensaje-contacto")?.value || "").trim();
-
-                    if (!nombre || !correo || !mensaje) {
-                        if (mensajeBox) {
-                            mensajeBox.innerHTML = `
-                                <div class="alert alert-danger py-2 px-3 extra-small mb-0">
-                                    Por favor, completa tu nombre, correo electrónico y mensaje (*).
-                                </div>
-                            `;
-                        }
-                        return;
-                    }
-
-                    const codigoConsulta = `CON-${Date.now().toString().slice(-6)}`;
-                    const registro = {
-                        codigo: codigoConsulta,
-                        nombre,
-                        correo,
-                        asunto,
-                        telefono,
-                        mensaje,
-                        fecha: new Date().toLocaleString("es-PE")
-                    };
-
-                    let consultas = [];
-                    try {
-                        consultas = JSON.parse(localStorage.getItem("mensajes_contacto_colores_creaciones") || "[]");
-                        if (!Array.isArray(consultas)) consultas = [];
-                    } catch (err) {
-                        consultas = [];
-                    }
-
-                    consultas.push(registro);
-                    localStorage.setItem("mensajes_contacto_colores_creaciones", JSON.stringify(consultas));
-
-                    const empresa = typeof obtenerDatosEmpresa === "function" ? obtenerDatosEmpresa() : null;
-                    const telLimpio = String(empresa?.telefono || "51959469543").replace(/\D/g, "") || "51959469543";
-                    const correoEmp = empresa?.correo || "lulaycodilas@yahoo.com";
-
-                    const waUrl = `https://wa.me/${telLimpio}?text=${encodeURIComponent(`Hola, soy ${nombre}. Consulta sobre ${asunto}: ${mensaje}`)}`;
-                    const mailUrl = `mailto:${correoEmp}?subject=${encodeURIComponent(`${asunto} (${codigoConsulta}) - ${nombre}`)}&body=${encodeURIComponent(`${mensaje}\n\nContacto: ${nombre} (${correo}${telefono ? " / " + telefono : ""})`)}`;
-
-                    if (mensajeBox) {
-                        mensajeBox.innerHTML = `
-                            <div class="alert alert-success py-2 px-3 extra-small mb-0">
-                                <strong>¡Mensaje registrado! (Folio #${codigoConsulta})</strong><br>
-                                Gracias, <strong>${nombre}</strong>. Guardamos tu consulta sobre <strong>${asunto}</strong>.<br>
-                                <div class="d-flex flex-wrap gap-3 mt-1">
-                                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="alert-link">Enviar también por WhatsApp &rarr;</a>
-                                    <a href="${mailUrl}" class="alert-link">Abrir en correo &rarr;</a>
-                                </div>
-                            </div>
-                        `;
-                    }
-
-                    form.reset();
-                });
+                if (typeof actualizarContadorPedidoGlobal === "function") {
+                    actualizarContadorPedidoGlobal();
+                }
             });
         })();
     </script>

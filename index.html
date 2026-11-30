@@ -10,6 +10,45 @@
     <link rel="stylesheet" href="css/styles.css">
     <!-- Herramientas de accesibilidad exclusivas de la página de inicio -->
     <link rel="stylesheet" href="css/accesibilidad.css">
+    <style>
+        .marco-enfoque-persona {
+            width: 100%;
+            height: 460px;
+            overflow: hidden;
+            border-radius: 0.5rem;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .img-enfoque-persona {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform: scale(1.68) translate(3%, -14%);
+            transform-origin: center center;
+        }
+        .card-hito-dinamica {
+            border-left: 5px solid transparent;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hito-dinamica:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0.5rem 1rem rgba(13, 35, 58, 0.12) !important;
+        }
+        .hito-oro {
+            border-left-color: #f3b91a;
+            background: linear-gradient(135deg, #fffdf5 0%, #fff3cd 100%);
+        }
+        .hito-turismo {
+            border-left-color: #e06d29;
+            background: linear-gradient(135deg, #fffaf6 0%, #ffe5d4 100%);
+        }
+        .hito-cultura {
+            border-left-color: #0d9488;
+            background: linear-gradient(135deg, #f3fdfa 0%, #d1fae5 100%);
+        }
+    </style>
 </head>
 <body class="bg-white">
     <div class="a11y-page">
@@ -29,7 +68,6 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedido" data-contador-pedido>0</span>)</a>
-                <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
         <div class="container mt-2">
@@ -98,26 +136,35 @@
 
     <!-- Sección Historia / Banner secundario -->
     <section class="container my-5">
-        <div class="row align-items-center bg-light p-4 rounded shadow-sm">
+        <div class="row align-items-center g-4 bg-light p-4 rounded shadow-sm">
             <div class="col-md-5">
-                <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=600&q=80" class="img-fluid rounded" alt="Manos moldeando arcilla">
+                <div class="marco-enfoque-persona shadow-sm border">
+                    <img src="assets/ceramista.jpeg"
+                         alt="Maestro ceramista cajamarquino enfocado en el taller Colores y Creaciones"
+                         class="img-enfoque-persona"
+                         onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='assets/ceramista.png';}else{this.onerror=null;this.src='assets/Catalogo/ceramista.jpeg';}">
+                </div>
             </div>
-            <div class="col-md-7 ps-md-4">
-                <span class="text-muted small">EL ARTE DE LO HECHO A MANO</span>
-                <h3 class="fw-bold mt-1 mb-3">Una historia que también se cuenta en la mesa.</h3>
-                <p class="text-muted small">Creamos colecciones limitadas honrando las técnicas ancestrales de la cerámica peruana. Cada textura busca conectar a las personas con lo natural y lo genuino de compartir los alimentos.</p>
-                <div class="row mt-4">
-                    <div class="col-4">
-                        <h6 class="fw-bold text-dark">Arcilla local</h6>
-                        <p class="text-muted small mb-0">Extraída de manera sostenible.</p>
+            <div class="col-md-7 ps-md-3">
+                <span class="badge bg-warning text-dark text-uppercase mb-2">CONOCER UNA HISTORIA</span>
+
+                <div class="d-flex flex-column gap-3">
+                    <div class="p-3 rounded shadow-sm card-hito-dinamica hito-oro">
+                        <span class="badge bg-warning text-dark mb-1">Reconocimiento Regional</span>
+                        <h6 class="fw-bold text-dark mb-1">Primer Puesto en Cerámica Regional (Dircetur / Mincetur)</h6>
+                        <p class="text-dark small mb-0">Ganador del primer lugar con el puntaje más alto en su categoría, distinción otorgada por Dircetur Cajamarca y el CITE Koriwasi en reconocimiento a la calidad y valor cultural de su obra.</p>
                     </div>
-                    <div class="col-4">
-                        <h6 class="fw-bold text-dark">Esmaltes seguros</h6>
-                        <p class="text-muted small mb-0">Libres de plomo y tóxicos.</p>
+
+                    <div class="p-3 rounded shadow-sm card-hito-dinamica hito-turismo">
+                        <span class="badge text-white mb-1" style="background-color: #e06d29;">Innovación Artesanal</span>
+                        <h6 class="fw-bold text-dark mb-1">Ganador de "Turismo Emprende"</h6>
+                        <p class="text-dark small mb-0">Beneficiario de los fondos concursables del Estado peruano para la innovación artesanal, logrando modernizar la producción y comercialización de su taller con el respaldo del CITE Koriwasi, ALAC y la Municipalidad de Cajamarca.</p>
                     </div>
-                    <div class="col-4">
-                        <h6 class="fw-bold text-dark">Diseño único</h6>
-                        <p class="text-muted small mb-0">Piezas hechas una a una.</p>
+
+                    <div class="p-3 rounded shadow-sm card-hito-dinamica hito-cultura">
+                        <span class="badge text-white mb-1" style="background-color: #0d9488;">Identidad y Taller</span>
+                        <h6 class="fw-bold text-dark mb-1">Rescate Cultural y Turismo Vivencial</h6>
+                        <p class="text-dark small mb-0">Reconocido por preservar la cerámica vidriada con iconografía Caxamarca, Inca y colonial, además de enseñar el oficio a nuevas generaciones y ofrecer talleres vivenciales en su taller Colores y Creaciones (Av. Héroes del Cenepa 1559).</p>
                     </div>
                 </div>
             </div>
@@ -295,6 +342,51 @@
             }
             if (typeof actualizarContadorPedidoGlobal === "function") {
                 actualizarContadorPedidoGlobal();
+            }
+
+            const gridDestacados = document.getElementById("gridProductosIndex");
+            if (gridDestacados && gridDestacados.children.length === 0) {
+                gridDestacados.innerHTML = `
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <img src="assets/Catalogo/plato_artesanal.png" class="card-img-top object-fit-cover" style="height: 200px;" alt="Piezas utilitarias pintadas a mano" onerror="this.onerror=null; this.src='assets/piezas.png';">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <span class="text-muted small text-uppercase">Cerámica utilitaria</span>
+                                    <h6 class="card-title fw-bold mt-1">Vajilla y piezas para mesa</h6>
+                                    <p class="text-muted small mb-3">Piezas modeladas a mano con esmaltes libres de plomo e iconografía tradicional.</p>
+                                </div>
+                                <a href="catalogo.html" class="btn btn-outline-dark btn-sm">Explorar catálogo &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <img src="assets/Catalogo/vajilla_juego.png" class="card-img-top object-fit-cover" style="height: 200px;" alt="Juegos combinables para compartir" onerror="this.onerror=null; this.src='assets/piezas.png';">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <span class="text-muted small text-uppercase">Juegos de vajilla</span>
+                                    <h6 class="card-title fw-bold mt-1">Conjuntos para compartir</h6>
+                                    <p class="text-muted small mb-3">Sets artesanales pensados para reuniones familiares y mesas llenas de color.</p>
+                                </div>
+                                <a href="juegos.html" class="btn btn-outline-dark btn-sm">Ver juegos &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <img src="assets/personalizaciones.png" class="card-img-top object-fit-cover" style="height: 200px;" alt="Piezas personalizadas y talleres" onerror="this.onerror=null; this.src='assets/Catalogo/personalizaciones.png';">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <span class="text-muted small text-uppercase">A medida y vivencial</span>
+                                    <h6 class="card-title fw-bold mt-1">Personaliza o vive el taller</h6>
+                                    <p class="text-muted small mb-3">Elige acabados a tu medida o agenda una experiencia en nuestro taller de Cajamarca.</p>
+                                </div>
+                                <a href="personalizar.html" class="btn btn-outline-dark btn-sm">Personalizar pieza &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
             }
 
             const buscador = document.getElementById("buscadorIndex");
