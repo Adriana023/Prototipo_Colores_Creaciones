@@ -12,10 +12,12 @@
         focus: false,
         cursor: false
     };
-    const page = document.querySelector(".a11y-page") || document.body;
+    const page = document.querySelector(".a11y-page") || document.body || document.documentElement;
     const preferenceStatus = document.getElementById("a11y-preference-status");
 
-    page.classList.add("a11y-page");
+    if (page && page.classList) {
+        page.classList.add("a11y-page");
+    }
 
     function reportStorageError(action, error) {
         const message = "No se pudo " + action + " las preferencias de accesibilidad.";
@@ -35,8 +37,12 @@
         if (!Number.isInteger(value.fontPercent) || value.fontPercent < 80 || value.fontPercent > 200 || value.fontPercent % 10 !== 0) {
             throw new TypeError("El tamaño de texto guardado no es válido.");
         }
-        if (typeof value.pageZoom !== "number" || value.pageZoom < 1 || value.pageZoom > 1.3 ||
-            Math.round(value.pageZoom * 10) !== value.pageZoom * 10) {
+
+        const normalizedZoom = typeof value.pageZoom === "number" && Number.isFinite(value.pageZoom)
+            ? Math.round(value.pageZoom * 10) / 10
+            : NaN;
+
+        if (!Number.isFinite(normalizedZoom) || normalizedZoom < 1 || normalizedZoom > 1.3) {
             throw new TypeError("La ampliación guardada no es válida.");
         }
         ["dyslexia", "focus", "cursor"].forEach(function (key) {
@@ -49,7 +55,7 @@
             colorMode: value.colorMode,
             contrastMode: value.contrastMode,
             fontPercent: value.fontPercent,
-            pageZoom: value.pageZoom,
+            pageZoom: normalizedZoom,
             dyslexia: value.dyslexia,
             focus: value.focus,
             cursor: value.cursor
@@ -77,7 +83,7 @@
     }
 
     function ensureColorFilters() {
-        if (document.getElementById("a11y-protanopia")) {
+        if (!document.body || document.getElementById("a11y-protanopia")) {
             return;
         }
 
@@ -106,6 +112,10 @@
     }
 
     function applyPreferences(value) {
+        if (!page || !page.classList) {
+            return;
+        }
+
         colors.slice(1).forEach(function (mode) {
             page.classList.remove("a11y-color-" + mode);
         });
@@ -131,13 +141,19 @@
         }
 
         document.documentElement.style.fontSize = value.fontPercent + "%";
-        page.style.setProperty("--a11y-page-zoom", String(value.pageZoom));
-        page.style.setProperty("--a11y-page-width", (100 / value.pageZoom) + "%");
+        if (page.style) {
+            page.style.setProperty("--a11y-page-zoom", String(value.pageZoom));
+            page.style.setProperty("--a11y-page-width", (100 / value.pageZoom) + "%");
+        }
         page.classList.toggle("a11y-reflow", value.fontPercent > 100 || value.pageZoom > 1);
     }
 
     let preferences = loadPreferences();
-    ensureColorFilters();
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", ensureColorFilters, { once: true });
+    } else {
+        ensureColorFilters();
+    }
     applyPreferences(preferences);
 
     function getPreferences() {

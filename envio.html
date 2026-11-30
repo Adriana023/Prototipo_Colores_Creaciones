@@ -26,6 +26,7 @@
         /* Estilos de las tarjetas de métodos de pago */
         .payment-method-card { cursor: pointer; transition: all 0.2s ease-in-out; border: 2px solid #dee2e6; }
         .payment-method-card.active { border-color: #e06d29 !important; background-color: #fff8f3; }
+        .extra-small { font-size: 0.75rem; }
     </style>
     <link rel="stylesheet" href="css/accesibilidad.css">
 </head>
@@ -44,10 +45,11 @@
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
-                <input type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
+                <input id="buscadorEnvio" type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
             </div>
             <!-- Acciones -->
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoEnvio">0</span>)</a>
                 <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
@@ -75,39 +77,39 @@
         <p class="text-muted">Selecciona cómo prefieres recibir tu pedido y completa los datos de entrega.</p>
 
         <!-- Pasos de Compra -->
-        <div class="d-flex justify-content-between border-bottom pb-3 mb-4 text-center">
-            <span class="step-pill bg-light text-muted"><a href="resumen.html" class="text-decoration-none text-muted">Revisión de pedido</a></span>
-            <span class="step-pill bg-dark text-white">2. Recojo y envío</span>
-            <span class="step-pill bg-light text-muted">3. Confirmación y pago</span>
+        <div id="pasosCompraEnvio" class="d-flex justify-content-between flex-wrap gap-2 border-bottom pb-3 mb-4 text-center">
+            <span class="step-pill bg-light text-muted" data-paso-envio="1"><a href="resumen.html" class="text-decoration-none text-muted">Revisión de pedido</a></span>
+            <span class="step-pill bg-dark text-white" data-paso-envio="2">2. Recojo y envío</span>
+            <span class="step-pill bg-light text-muted" data-paso-envio="3">3. Confirmación y pago</span>
         </div>
 
         <!-- Formulario Principal -->
-        <form id="checkout-form" class="row g-4">
+        <form id="checkout-form" class="row g-4" novalidate>
             <!-- Columna Izquierda: Opciones de Envío y Formulario -->
             <div class="col-lg-8">
                 <!-- 1. Método de entrega -->
-                <div class="mb-4">
+                <div id="seccionMetodoEntrega" class="mb-4">
                     <h5 class="fw-bold text-dark mb-3">¿Cómo prefieres recibir tu opción?</h5>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <div class="card p-3 border rounded shipping-card">
+                            <div class="card p-3 border rounded shipping-card h-100" data-shipping="taller" data-cost="0">
                                 <div class="d-flex align-items-center mb-2">
                                     <span class="fs-4 me-2">🏪</span>
                                     <h6 class="fw-bold mb-0 text-dark">Recojo en taller</h6>
                                 </div>
                                 <p class="text-muted small mb-2">Recoge sin costo directamente en nuestra sede (<span data-empresa="direccion">Av. Artesanos 450, Lima</span>).</p>
-                                <span class="fw-bold text-dark small">Gratis</span>
+                                <span class="fw-bold text-dark small d-block">Gratis</span>
                                 <small class="text-muted">Listo en 24-48 horas</small>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="card p-3 border border-2 rounded shipping-card active shadow-sm">
+                            <div class="card p-3 border border-2 rounded shipping-card active shadow-sm h-100" data-shipping="domicilio" data-cost="15">
                                 <div class="d-flex align-items-center mb-2">
                                     <span class="fs-4 me-2">🚚</span>
                                     <h6 class="fw-bold mb-0 text-dark">Envío a domicilio</h6>
                                 </div>
                                 <p class="text-muted small mb-2">Entrega segura con empaque protector en la puerta de tu casa.</p>
-                                <span class="fw-bold text-dark small">S/ 15.00</span>
+                                <span class="fw-bold text-dark small d-block">S/ 15.00</span>
                                 <small class="text-muted">Entrega en 2-4 días hábiles</small>
                             </div>
                         </div>
@@ -123,46 +125,48 @@
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Nombres y Apellidos *</label>
+                            <label for="input-nombre" class="form-label small fw-bold">Nombres y Apellidos *</label>
                             <input type="text" id="input-nombre" class="form-control" placeholder="Ej. Maria Garcia" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Teléfono de contacto *</label>
+                            <label for="input-telefono" class="form-label small fw-bold">Teléfono de contacto *</label>
                             <input type="tel" id="input-telefono" class="form-control" placeholder="+51 999 000 000" required>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Correo electrónico *</label>
+                            <label for="input-correo" class="form-label small fw-bold">Correo electrónico *</label>
                             <input type="email" id="input-correo" class="form-control" placeholder="maria.garcia@email.com" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">Región / Depto *</label>
-                            <select class="form-select">
-                                <option selected>La Libertad</option>
-                                <option value="1">Lima</option>
-                                <option value="2">Arequipa</option>
+                            <label for="select-region" class="form-label small fw-bold">Región / Depto *</label>
+                            <select id="select-region" class="form-select">
+                                <option value="La Libertad" selected>La Libertad</option>
+                                <option value="Lima">Lima</option>
+                                <option value="Arequipa">Arequipa</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">Provincia *</label>
-                            <select class="form-select">
-                                <option selected>Trujillo</option>
-                                <option value="1">Ascope</option>
+                            <label for="select-provincia" class="form-label small fw-bold">Provincia *</label>
+                            <select id="select-provincia" class="form-select">
+                                <option value="Trujillo" selected>Trujillo</option>
+                                <option value="Ascope">Ascope</option>
+                                <option value="Lima">Lima</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">Distrito *</label>
-                            <select class="form-select">
-                                <option selected>Trujillo</option>
-                                <option value="1">Victor Larco</option>
+                            <label for="select-distrito" class="form-label small fw-bold">Distrito *</label>
+                            <select id="select-distrito" class="form-select">
+                                <option value="Trujillo" selected>Trujillo</option>
+                                <option value="Victor Larco">Victor Larco</option>
+                                <option value="Miraflores">Miraflores</option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Dirección exacta *</label>
+                            <label for="input-direccion" class="form-label small fw-bold">Dirección exacta *</label>
                             <input type="text" id="input-direccion" class="form-control" placeholder="Av. Larco 450, Dpto 302" required>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Detalles de referencia</label>
-                            <input type="text" class="form-control" placeholder="Frente al parque principal, portón color verde">
+                            <label for="input-referencia" class="form-label small fw-bold">Detalles de referencia</label>
+                            <input type="text" id="input-referencia" class="form-control" placeholder="Frente al parque principal, portón color verde">
                         </div>
                     </div>
                 </div>
@@ -224,29 +228,29 @@
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm p-3 mb-4">
                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Vía seleccionada</h6>
-                    <p class="small text-muted mb-1">📍 <strong>Envío a domicilio</strong></p>
-                    <p class="small text-muted mb-2">Av. Larco 450, Urb. El Recreo, Trujillo, La Libertad</p>
-                    <a href="#" class="text-warning text-decoration-none small fw-bold">Cambiar vía de entrega</a>
+                    <p id="via-seleccionada-titulo" class="small text-muted mb-1">📍 <strong>Envío a domicilio</strong></p>
+                    <p id="via-seleccionada-direccion" class="small text-muted mb-2">Av. Larco 450, Urb. El Recreo, Trujillo, La Libertad</p>
+                    <a id="btn-cambiar-via" href="#seccionMetodoEntrega" class="text-warning text-decoration-none small fw-bold">Cambiar vía de entrega</a>
                 </div>
 
                 <div class="border rounded p-4 bg-light shadow-sm">
                     <h5 class="fw-bold text-dark mb-3">Tu pedido en números</h5>
 
                     <div class="d-flex justify-content-between small border-bottom py-2">
-                        <span class="text-muted">Productos (3 piezas):</span>
-                        <strong class="text-dark">S/ 317.00</strong>
+                        <span class="text-muted">Productos (<span id="envio-cantidad-piezas">3 piezas</span>):</span>
+                        <strong id="envio-subtotal-productos" class="text-dark">S/ 317.00</strong>
                     </div>
                     <div class="d-flex justify-content-between small border-bottom py-2">
                         <span class="text-muted">Empaque especial protector:</span>
-                        <strong class="text-dark">S/ 0.00</strong>
+                        <strong id="envio-empaque" class="text-dark">S/ 0.00</strong>
                     </div>
                     <div class="d-flex justify-content-between small border-bottom py-2">
                         <span class="text-muted">Tarifa de envío:</span>
-                        <strong class="text-dark">S/ 15.00</strong>
+                        <strong id="envio-tarifa" class="text-dark">S/ 15.00</strong>
                     </div>
                     <div class="d-flex justify-content-between py-3">
                         <span class="fw-bold text-dark fs-5">Monto total:</span>
-                        <strong class="text-dark fs-4">S/ 332.00</strong>
+                        <strong id="envio-monto-total" class="text-dark fs-4">S/ 332.00</strong>
                     </div>
 
                     <!-- Mensaje de seguridad -->
@@ -254,7 +258,7 @@
                         🔒 <strong>Garantía de transporte:</strong> Si alguna pieza sufre rajaduras en el trayecto, la reemplazamos de inmediato sin costo.
                     </div>
 
-                    <button type="submit" class="btn btn-custom-blue w-100 fw-bold py-2 text-white shadow">Finalizar y pagar &rarr;</button>
+                    <button id="btn-finalizar-pago" type="submit" class="btn btn-custom-blue w-100 fw-bold py-2 text-white shadow">Finalizar y pagar &rarr;</button>
                 </div>
             </div>
         </form>
@@ -320,72 +324,231 @@
             const empresa = typeof obtenerDatosEmpresa === "function" ? obtenerDatosEmpresa() : {
                 nombreComercial: "Vajillas y Chaskas",
                 marcaSecundaria: "Colores y Creaciones",
-                telefono: "+51 987 654 321"
+                telefono: "+51 987 654 321",
+                direccion: "Av. Artesanos 450, Lima"
             };
 
             if (typeof aplicarDatosEmpresa === "function") {
                 aplicarDatosEmpresa();
             }
 
+            let subtotalProductos = 317;
+            let cantidadArticulos = 3;
+            let tarifaEnvioActual = 15;
+            let metodoEntregaActual = "domicilio";
+            let metodoPagoActual = "yape";
+
+            function cargarResumenDesdeStorage() {
+                try {
+                    const resumenCalc = JSON.parse(localStorage.getItem("resumen_pedido_calculado") || "null");
+                    if (resumenCalc && typeof resumenCalc.subtotal === "number" && resumenCalc.subtotal > 0) {
+                        subtotalProductos = resumenCalc.subtotal;
+                        cantidadArticulos = parseInt(resumenCalc.cantidadArticulos, 10) || 1;
+                    } else {
+                        const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                        if (Array.isArray(pedido) && pedido.length > 0) {
+                            cantidadArticulos = pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0);
+                            subtotalProductos = pedido.reduce((acc, item) => acc + ((parseFloat(item.precio) || 0) * (parseInt(item.cantidad, 10) || 1)), 0);
+                        }
+                    }
+                } catch (e) {
+                    // Mantiene valores base si no hay storage previo
+                }
+
+                const spanHeader = document.getElementById("contadorPedidoEnvio");
+                if (spanHeader) spanHeader.textContent = String(cantidadArticulos);
+            }
+
+            function actualizarViaYNumeros() {
+                const direccionInput = (document.getElementById("input-direccion")?.value || "").trim();
+                const distrito = document.getElementById("select-distrito")?.value || "Trujillo";
+                const provincia = document.getElementById("select-provincia")?.value || "Trujillo";
+                const region = document.getElementById("select-region")?.value || "La Libertad";
+
+                const viaTituloEl = document.getElementById("via-seleccionada-titulo");
+                const viaDirEl = document.getElementById("via-seleccionada-direccion");
+
+                if (metodoEntregaActual === "taller") {
+                    tarifaEnvioActual = 0;
+                    if (viaTituloEl) viaTituloEl.innerHTML = "🏪 <strong>Recojo en taller</strong>";
+                    if (viaDirEl) viaDirEl.textContent = empresa.direccion || "Av. Artesanos 450, Lima";
+                } else {
+                    tarifaEnvioActual = 15;
+                    if (viaTituloEl) viaTituloEl.innerHTML = "📍 <strong>Envío a domicilio</strong>";
+                    const dirTexto = direccionInput
+                        ? `${direccionInput}, ${distrito}, ${provincia}, ${region}`
+                        : `Av. Larco 450, Urb. El Recreo, ${distrito}, ${region}`;
+                    if (viaDirEl) viaDirEl.textContent = dirTexto;
+                }
+
+                const total = subtotalProductos + tarifaEnvioActual;
+                const elCant = document.getElementById("envio-cantidad-piezas");
+                const elSub = document.getElementById("envio-subtotal-productos");
+                const elTar = document.getElementById("envio-tarifa");
+                const elTot = document.getElementById("envio-monto-total");
+
+                if (elCant) elCant.textContent = `${cantidadArticulos} ${cantidadArticulos === 1 ? "pieza" : "piezas"}`;
+                if (elSub) elSub.textContent = `S/ ${subtotalProductos.toFixed(2)}`;
+                if (elTar) elTar.textContent = `S/ ${tarifaEnvioActual.toFixed(2)}`;
+                if (elTot) elTot.textContent = `S/ ${total.toFixed(2)}`;
+            }
+
+            function actualizarPasoEnvio(numPaso) {
+                document.querySelectorAll("#pasosCompraEnvio .step-pill").forEach((pill) => {
+                    const p = parseInt(pill.dataset.pasoEnvio || "0", 10);
+                    const activo = p === numPaso;
+                    pill.classList.toggle("bg-dark", activo);
+                    pill.classList.toggle("text-white", activo);
+                    pill.classList.toggle("bg-light", !activo);
+                    pill.classList.toggle("text-muted", !activo);
+                    const link = pill.querySelector("a");
+                    if (link) {
+                        link.classList.toggle("text-white", activo);
+                        link.classList.toggle("text-muted", !activo);
+                    }
+                });
+            }
+
+            // Lógica para alternar método de entrega
+            const shippingCards = document.querySelectorAll(".shipping-card");
+            shippingCards.forEach((card) => {
+                card.addEventListener("click", function () {
+                    shippingCards.forEach((c) => {
+                        c.classList.remove("active", "border-2", "shadow-sm");
+                    });
+                    this.classList.add("active", "border-2", "shadow-sm");
+                    metodoEntregaActual = this.getAttribute("data-shipping") || "domicilio";
+                    actualizarViaYNumeros();
+                });
+            });
+
+            document.getElementById("btn-cambiar-via")?.addEventListener("click", function (e) {
+                e.preventDefault();
+                document.getElementById("seccionMetodoEntrega")?.scrollIntoView({ behavior: "smooth" });
+            });
+
+            ["input-direccion", "select-region", "select-provincia", "select-distrito"].forEach((id) => {
+                const el = document.getElementById(id);
+                el?.addEventListener("input", actualizarViaYNumeros);
+                el?.addEventListener("change", actualizarViaYNumeros);
+            });
+
             // Lógica para alternar métodos de pago
             const paymentCards = document.querySelectorAll(".payment-method-card");
             const paymentBox = document.getElementById("payment-details-box");
 
-            if (paymentBox && empresa) {
-                paymentBox.innerHTML = `📲 Escanea el código QR de Yape/Plin al número <strong>${empresa.telefono}</strong> a nombre de <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong>.`;
+            function renderDetallePago() {
+                if (!paymentBox) return;
+                if (metodoPagoActual === "yape") {
+                    paymentBox.innerHTML = `📲 Escanea el código QR de Yape/Plin al número <strong>${empresa.telefono}</strong> a nombre de <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong>.`;
+                } else if (metodoPagoActual === "tarjeta") {
+                    paymentBox.innerHTML = "💳 Ingresa los datos de tu tarjeta de crédito o débito de forma segura (Visa, Mastercard, Amex).";
+                } else if (metodoPagoActual === "transferencia") {
+                    paymentBox.innerHTML = "🏦 Cuenta BCP Soles: <strong>193-98765432-0-11</strong><br>CCI: 002-1931098765432011-14";
+                }
             }
 
-            paymentCards.forEach(card => {
-                card.addEventListener("click", function () {
-                    paymentCards.forEach(c => c.classList.remove("active"));
-                    this.classList.add("active");
+            renderDetallePago();
 
-                    const method = this.getAttribute("data-method");
-                    if (method === "yape") {
-                        paymentBox.innerHTML = `📲 Escanea el código QR de Yape/Plin al número <strong>${empresa.telefono}</strong> a nombre de <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong>.`;
-                    } else if (method === "tarjeta") {
-                        paymentBox.innerHTML = "💳 Ingresa los datos de tu tarjeta de crédito o débito de forma segura (Visa, Mastercard, Amex).";
-                    } else if (method === "transferencia") {
-                        paymentBox.innerHTML = "🏦 Cuenta BCP Soles: <strong>193-98765432-0-11</strong><br>CCI: 002-1931098765432011-14";
-                    }
+            paymentCards.forEach((card) => {
+                card.addEventListener("click", function () {
+                    paymentCards.forEach((c) => c.classList.remove("active"));
+                    this.classList.add("active");
+                    metodoPagoActual = this.getAttribute("data-method") || "yape";
+                    renderDetallePago();
                 });
+            });
+
+            // Buscador superior
+            const buscador = document.getElementById("buscadorEnvio");
+            buscador?.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    const q = encodeURIComponent(buscador.value.trim());
+                    window.location.href = q ? `catalogo.html?q=${q}` : "catalogo.html";
+                }
             });
 
             // Validación y despliegue del mensaje de confirmación dentro de la página
             const form = document.getElementById("checkout-form");
             const confirmationBox = document.getElementById("confirmation-message-box");
 
+            cargarResumenDesdeStorage();
+            actualizarViaYNumeros();
+
             if (form) {
                 form.addEventListener("submit", function (e) {
                     e.preventDefault();
-                    const nombre = document.getElementById("input-nombre").value.trim();
-                    const telefono = document.getElementById("input-telefono").value.trim();
-                    const correo = document.getElementById("input-correo").value.trim();
-                    const direccion = document.getElementById("input-direccion").value.trim();
-                    const checkActivar = document.getElementById("check-activar").checked;
+                    const nombre = (document.getElementById("input-nombre")?.value || "").trim();
+                    const telefono = (document.getElementById("input-telefono")?.value || "").trim();
+                    const correo = (document.getElementById("input-correo")?.value || "").trim();
+                    const direccion = (document.getElementById("input-direccion")?.value || "").trim();
+                    const referencia = (document.getElementById("input-referencia")?.value || "").trim();
+                    const checkActivar = document.getElementById("check-activar")?.checked;
 
                     if (!nombre || !telefono || !correo || !direccion) {
-                        alert("Por favor, completa todos los campos obligatorios (*) antes de realizar el pago.");
+                        if (confirmationBox) {
+                            confirmationBox.innerHTML = `
+                                <div class="alert alert-danger py-2 px-3 small mb-0">
+                                    Por favor, completa todos los campos obligatorios (*) antes de finalizar el pago.
+                                </div>
+                            `;
+                        }
                         return;
                     }
 
                     if (!checkActivar) {
-                        alert("Debes marcar la casilla para activar y aceptar los términos del pago y envío.");
+                        if (confirmationBox) {
+                            confirmationBox.innerHTML = `
+                                <div class="alert alert-warning py-2 px-3 small mb-0">
+                                    Debes marcar la casilla para activar y aceptar los términos y condiciones del pago y envío.
+                                </div>
+                            `;
+                        }
                         return;
                     }
 
-                    // Mostrar mensaje de confirmación interactivo dentro de la sección 3
-                    confirmationBox.innerHTML = `
-                        <div class="alert alert-success shadow-sm p-3 mt-3">
-                            <h5 class="alert-heading fw-bold">🎉 ¡Pago y Pedido Activado y Aceptado!</h5>
-                            <p class="mb-1 small">Estimado/a <strong>${nombre}</strong>, tu orden en <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong> por <strong>S/ 332.00</strong> ha sido activada y aceptada exitosamente.</p>
-                            <hr class="my-2">
-                            <p class="mb-0 extra-small text-muted">Hemos enviado los detalles de seguimiento y la guía de transporte al correo: <strong>${correo}</strong>.</p>
-                        </div>
-                    `;
+                    const totalFinal = subtotalProductos + tarifaEnvioActual;
+                    const codigoOrden = `VYC-${Date.now().toString().slice(-6)}`;
+                    const viaTexto = metodoEntregaActual === "taller" ? "Recojo en taller" : "Envío a domicilio";
 
-                    // Desplazarse suavemente hacia el mensaje de confirmación
-                    confirmationBox.scrollIntoView({ behavior: 'smooth' });
+                    const ordenRegistrada = {
+                        codigo: codigoOrden,
+                        cliente: nombre,
+                        telefono,
+                        correo,
+                        via: viaTexto,
+                        direccion: metodoEntregaActual === "taller"
+                            ? (empresa.direccion || "Av. Artesanos 450, Lima")
+                            : `${direccion}, ${document.getElementById("select-distrito")?.value || "Trujillo"}`,
+                        referencia,
+                        metodoPago: metodoPagoActual,
+                        subtotal: subtotalProductos,
+                        envio: tarifaEnvioActual,
+                        total: totalFinal,
+                        fecha: new Date().toLocaleString("es-PE")
+                    };
+
+                    localStorage.setItem("ultima_orden_confirmada", JSON.stringify(ordenRegistrada));
+                    localStorage.removeItem("pedido_colores_creaciones");
+                    localStorage.removeItem("resumen_pedido_calculado");
+
+                    const spanHeader = document.getElementById("contadorPedidoEnvio");
+                    if (spanHeader) spanHeader.textContent = "0";
+
+                    actualizarPasoEnvio(3);
+
+                    if (confirmationBox) {
+                        confirmationBox.innerHTML = `
+                            <div class="alert alert-success shadow-sm p-3 mt-3">
+                                <h5 class="alert-heading fw-bold">🎉 ¡Pago y Pedido Activado y Aceptado! (Orden #${codigoOrden})</h5>
+                                <p class="mb-1 small">Estimado/a <strong>${nombre}</strong>, tu orden en <strong>${empresa.marcaSecundaria || empresa.nombreComercial}</strong> por <strong>S/ ${totalFinal.toFixed(2)}</strong> (${viaTexto}) ha sido activada y aceptada exitosamente.</p>
+                                <hr class="my-2">
+                                <p class="mb-0 extra-small text-muted">Hemos enviado los detalles de seguimiento y la guía de transporte al correo: <strong>${correo}</strong>.</p>
+                            </div>
+                        `;
+                        confirmationBox.scrollIntoView({ behavior: "smooth" });
+                    }
                 });
             }
         });

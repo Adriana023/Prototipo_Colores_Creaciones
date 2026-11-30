@@ -19,6 +19,9 @@
         .btn-custom-orange:hover { background-color: #c85a1b; color: white; }
         .btn-custom-blue { background-color: #0d233a; color: white; }
         .btn-custom-blue:hover { background-color: #081625; color: white; }
+        .turno-taller { cursor: pointer; transition: all 0.2s ease; border-radius: 0.375rem; }
+        .turno-taller:hover, .turno-taller.activo { background-color: #ffffff; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08); }
+        .extra-small { font-size: 0.75rem; }
     </style>
     <link rel="stylesheet" href="css/accesibilidad.css">
 </head>
@@ -37,10 +40,11 @@
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
-                <input type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
+                <input id="buscadorTalleres" type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
             </div>
             <!-- Acciones -->
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoTalleres">0</span>)</a>
                 <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
@@ -104,7 +108,7 @@
                                 <div class="mt-3">
                                     <span class="text-muted small">Precio individual:</span>
                                     <h4 class="fw-bold text-dark mb-3">S/ 120 <small class="fs-6 text-muted fw-normal">/ persona</small></h4>
-                                    <a href="#formulario-reserva" class="btn btn-custom-orange w-100 fw-bold">Reservar &rarr;</a>
+                                    <button type="button" class="btn btn-custom-orange w-100 fw-bold btn-seleccionar-taller" data-taller="Modela tu primera pieza (S/ 120)">Reservar &rarr;</button>
                                 </div>
                             </div>
                         </div>
@@ -123,7 +127,7 @@
                                 <div class="mt-3">
                                     <span class="text-muted small">Precio por pareja:</span>
                                     <h4 class="fw-bold text-dark mb-3">S/ 220 <small class="fs-6 text-muted fw-normal">/ 2 personas</small></h4>
-                                    <a href="#formulario-reserva" class="btn btn-custom-orange w-100 fw-bold">Reservar &rarr;</a>
+                                    <button type="button" class="btn btn-custom-orange w-100 fw-bold btn-seleccionar-taller" data-taller="Experiencia Dúo / Parejas (S/ 220)">Reservar &rarr;</button>
                                 </div>
                             </div>
                         </div>
@@ -135,13 +139,20 @@
                     <h5 class="fw-bold text-dark mb-3">Horarios de atención en taller</h5>
                     <div class="row g-3 small">
                         <div class="col-md-6">
-                            <strong class="text-dark d-block mb-1">📅 Turnos de Mañana</strong>
-                            <p class="text-muted mb-0">Miércoles a Sábado: 10:00 a.m. - 12:30 p.m.</p>
+                            <div class="turno-taller activo p-3" data-turno="Mañana (10:00 a.m. - 12:30 p.m.)">
+                                <strong class="text-dark d-block mb-1">📅 Turnos de Mañana</strong>
+                                <p class="text-muted mb-0">Miércoles a Sábado: 10:00 a.m. - 12:30 p.m.</p>
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <strong class="text-dark d-block mb-1">📅 Turnos de Tarde</strong>
-                            <p class="text-muted mb-0">Jueves a Domingo: 4:00 p.m. - 6:30 p.m.</p>
+                            <div class="turno-taller p-3" data-turno="Tarde (4:00 p.m. - 6:30 p.m.)">
+                                <strong class="text-dark d-block mb-1">📅 Turnos de Tarde</strong>
+                                <p class="text-muted mb-0">Jueves a Domingo: 4:00 p.m. - 6:30 p.m.</p>
+                            </div>
                         </div>
+                    </div>
+                    <div id="avisoTurnoTaller" class="mt-3 small text-dark bg-white border rounded p-2">
+                        Turno seleccionado: <strong>Mañana (10:00 a.m. - 12:30 p.m.)</strong>
                     </div>
                 </div>
             </div>
@@ -152,36 +163,39 @@
                     <h4 class="fw-bold text-dark mb-2">Reserva tu espacio</h4>
                     <p class="text-dark small mb-3">Cupos limitados por turno para garantizar atención personalizada.</p>
 
-                    <form>
+                    <form id="formReservaTaller" novalidate>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Nombre y Apellidos *</label>
-                            <input type="text" class="form-control form-control-sm bg-white" placeholder="Tu nombre" required>
+                            <label for="inputNombreTaller" class="form-label small fw-bold text-dark">Nombre y Apellidos *</label>
+                            <input id="inputNombreTaller" type="text" class="form-control form-control-sm bg-white" placeholder="Tu nombre" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Correo electrónico *</label>
-                            <input type="email" class="form-control form-control-sm bg-white" placeholder="tu.correo@ejemplo.com" required>
+                            <label for="inputCorreoTaller" class="form-label small fw-bold text-dark">Correo electrónico *</label>
+                            <input id="inputCorreoTaller" type="email" class="form-control form-control-sm bg-white" placeholder="tu.correo@ejemplo.com" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Teléfono / WhatsApp *</label>
-                            <input type="tel" class="form-control form-control-sm bg-white" placeholder="+51 999 000 000" required>
+                            <label for="inputTelefonoTaller" class="form-label small fw-bold text-dark">Teléfono / WhatsApp *</label>
+                            <input id="inputTelefonoTaller" type="tel" class="form-control form-control-sm bg-white" placeholder="+51 999 000 000" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Elige el taller *</label>
-                            <select class="form-select form-select-sm bg-white">
-                                <option selected>Modela tu primera pieza (S/ 120)</option>
-                                <option value="1">Experiencia Dúo / Parejas (S/ 220)</option>
+                            <label for="selectTaller" class="form-label small fw-bold text-dark">Elige el taller *</label>
+                            <select id="selectTaller" class="form-select form-select-sm bg-white">
+                                <option value="Modela tu primera pieza (S/ 120)" selected>Modela tu primera pieza (S/ 120)</option>
+                                <option value="Experiencia Dúo / Parejas (S/ 220)">Experiencia Dúo / Parejas (S/ 220)</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Fecha sugerida *</label>
-                            <input type="date" class="form-control form-control-sm bg-white" required>
+                            <label for="inputFechaTaller" class="form-label small fw-bold text-dark">Fecha sugerida *</label>
+                            <input id="inputFechaTaller" type="date" class="form-control form-control-sm bg-white" required>
                         </div>
                         <div class="mb-4">
-                            <label class="form-label small fw-bold text-dark">Comentarios o dudas</label>
-                            <textarea class="form-control form-control-sm bg-white" rows="2" placeholder="¿Alguna alergia o requerimiento especial?"></textarea>
+                            <label for="inputComentariosTaller" class="form-label small fw-bold text-dark">Comentarios o dudas</label>
+                            <textarea id="inputComentariosTaller" class="form-control form-control-sm bg-white" rows="2" placeholder="¿Alguna alergia o requerimiento especial?"></textarea>
                         </div>
                         <button type="submit" class="btn btn-custom-orange w-100 fw-bold py-2 shadow-sm">Solicitar reserva &rarr;</button>
                     </form>
+
+                    <div id="resultadoReservaTaller" class="mt-3"></div>
+
                     <p class="text-dark extra-small mt-3 mb-0 text-center opacity-75">Nos comunicaremos contigo por WhatsApp para confirmar disponibilidad y pago.</p>
                 </div>
             </div>
@@ -244,12 +258,136 @@
 
     <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
+
+    <!-- Funcionalidades interactivas para talleres y reservas -->
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof aplicarDatosEmpresa === "function") {
-                aplicarDatosEmpresa();
+        (function () {
+            let turnoSeleccionado = "Mañana (10:00 a.m. - 12:30 p.m.)";
+
+            function actualizarContadorPedido() {
+                const span = document.getElementById("contadorPedidoTalleres");
+                if (!span) return;
+                try {
+                    const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    const total = Array.isArray(pedido)
+                        ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
+                        : 0;
+                    span.textContent = String(total);
+                } catch (e) {
+                    span.textContent = "0";
+                }
             }
-        });
+
+            document.addEventListener("DOMContentLoaded", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                actualizarContadorPedido();
+
+                const fechaInput = document.getElementById("inputFechaTaller");
+                if (fechaInput) {
+                    const hoy = new Date();
+                    const yyyy = hoy.getFullYear();
+                    const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+                    const dd = String(hoy.getDate()).padStart(2, "0");
+                    fechaInput.min = `${yyyy}-${mm}-${dd}`;
+                }
+
+                document.querySelectorAll(".btn-seleccionar-taller").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        const tallerNombre = btn.dataset.taller || "";
+                        const selectTaller = document.getElementById("selectTaller");
+                        if (selectTaller && tallerNombre) {
+                            selectTaller.value = tallerNombre;
+                        }
+                        document.getElementById("formulario-reserva")?.scrollIntoView({ behavior: "smooth" });
+                        document.getElementById("inputNombreTaller")?.focus();
+                    });
+                });
+
+                document.querySelectorAll(".turno-taller").forEach((card) => {
+                    card.addEventListener("click", function () {
+                        document.querySelectorAll(".turno-taller").forEach((c) => c.classList.remove("activo"));
+                        card.classList.add("activo");
+                        turnoSeleccionado = card.dataset.turno || "Mañana (10:00 a.m. - 12:30 p.m.)";
+                        const aviso = document.getElementById("avisoTurnoTaller");
+                        if (aviso) {
+                            aviso.innerHTML = `Turno seleccionado: <strong>${turnoSeleccionado}</strong>`;
+                        }
+                    });
+                });
+
+                const buscador = document.getElementById("buscadorTalleres");
+                buscador?.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        const q = encodeURIComponent(buscador.value.trim());
+                        window.location.href = q ? `catalogo.html?q=${q}` : "catalogo.html";
+                    }
+                });
+
+                const form = document.getElementById("formReservaTaller");
+                const resultadoBox = document.getElementById("resultadoReservaTaller");
+
+                form?.addEventListener("submit", function (e) {
+                    e.preventDefault();
+
+                    const nombre = (document.getElementById("inputNombreTaller")?.value || "").trim();
+                    const correo = (document.getElementById("inputCorreoTaller")?.value || "").trim();
+                    const telefono = (document.getElementById("inputTelefonoTaller")?.value || "").trim();
+                    const taller = document.getElementById("selectTaller")?.value || "Modela tu primera pieza (S/ 120)";
+                    const fecha = document.getElementById("inputFechaTaller")?.value || "";
+                    const comentarios = (document.getElementById("inputComentariosTaller")?.value || "").trim();
+
+                    if (!nombre || !correo || !telefono || !fecha) {
+                        if (resultadoBox) {
+                            resultadoBox.innerHTML = `
+                                <div class="alert alert-danger py-2 px-3 small mb-0">
+                                    Por favor, completa todos los campos obligatorios (*) y selecciona una fecha.
+                                </div>
+                            `;
+                        }
+                        return;
+                    }
+
+                    const codigoReserva = `TAL-${Date.now().toString().slice(-6)}`;
+                    const reserva = {
+                        codigo: codigoReserva,
+                        nombre,
+                        correo,
+                        telefono,
+                        taller,
+                        turno: turnoSeleccionado,
+                        fecha,
+                        comentarios,
+                        creadaEn: new Date().toLocaleString("es-PE")
+                    };
+
+                    let reservasPrevias = [];
+                    try {
+                        reservasPrevias = JSON.parse(localStorage.getItem("reservas_talleres_colores_creaciones") || "[]");
+                        if (!Array.isArray(reservasPrevias)) reservasPrevias = [];
+                    } catch (err) {
+                        reservasPrevias = [];
+                    }
+
+                    reservasPrevias.push(reserva);
+                    localStorage.setItem("reservas_talleres_colores_creaciones", JSON.stringify(reservasPrevias));
+
+                    if (resultadoBox) {
+                        resultadoBox.innerHTML = `
+                            <div class="alert alert-success py-2 px-3 small mb-0">
+                                <strong>¡Solicitud enviada! (Código #${codigoReserva})</strong><br>
+                                Gracias, <strong>${nombre}</strong>. Registramos tu interés en <strong>${taller}</strong> para el <strong>${fecha}</strong> (${turnoSeleccionado}). Te contactaremos al <strong>${telefono}</strong>.
+                            </div>
+                        `;
+                    }
+
+                    form.reset();
+                });
+            });
+        })();
     </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>

@@ -27,9 +27,9 @@
                     <li class="nav-item"><a href="dashboard.html" class="nav-link text-white active bg-secondary rounded">📊 Dashboard</a></li>
                     <li class="nav-item"><a href="pedidos.html" class="nav-link text-white">📦 Pedidos</a></li>
                     <li class="nav-item"><a href="productos.html" class="nav-link text-white">🫕 Productos</a></li>
-                    <li class="nav-item"><a href="usuarios.html" class="nav-link text-white">👥 Usuarios</a></li>
+                    <li class="nav-item" id="navItemUsuarios"><a href="usuarios.html" class="nav-link text-white">👥 Usuarios</a></li>
                     <li class="nav-item mt-4">
-                        <button onclick="cerrarSesion()" class="btn btn-outline-danger btn-sm w-100">🚪 Cerrar Sesión</button>
+                        <button type="button" id="btnCerrarSesionSide" class="btn btn-outline-danger btn-sm w-100">🚪 Cerrar Sesión</button>
                     </li>
                 </ul>
             </nav>
@@ -41,27 +41,29 @@
                         <div class="logo-chaskas m-0" style="width: 65px; height: 45px;" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></div>
                         <h1 class="h2 mb-0">Dashboard - <span data-empresa="nombre">Vajillas y Chaskas</span></h1>
                     </div>
-                    <button onclick="cerrarSesion()" class="btn btn-danger btn-sm">Salir</button>
+                    <button type="button" id="btnCerrarSesionTop" class="btn btn-danger btn-sm">Salir</button>
                 </div>
 
                 <!-- Tarjetas de Resumen -->
                 <div class="row g-4 mb-4">
                     <div class="col-md-4">
-                        <div class="card border-0 shadow-sm p-3">
+                        <div class="card border-0 shadow-sm p-3 h-100">
                             <span class="text-muted small">Pedidos Registrados</span>
-                            <h3 class="fw-bold mt-1 mb-0" id="totalPedidosDash">0</h3>
+                            <h3 class="fw-bold mt-1 mb-1" id="totalPedidosDash">0</h3>
+                            <small class="text-muted" id="resumenActividadExtra">0 reservas de taller · 0 consultas</small>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="card border-0 shadow-sm p-3">
+                        <div class="card border-0 shadow-sm p-3 h-100">
                             <span class="text-muted small">Empresa</span>
                             <h5 class="fw-bold mt-2 mb-0" data-empresa="razon">Marino Lulayco - Cerámica Utilitaria</h5>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="card border-0 shadow-sm p-3">
+                        <div class="card border-0 shadow-sm p-3 h-100">
                             <span class="text-muted small">Usuario / Rol</span>
                             <h5 class="fw-bold text-primary mt-2 mb-0" id="infoUsuarioDash">Administrador</h5>
+                            <small class="text-muted" id="detalleUsuarioDash">Sesión activa</small>
                         </div>
                     </div>
                 </div>
@@ -72,7 +74,8 @@
                     <div class="d-flex flex-wrap gap-2">
                         <a href="pedidos.html" class="btn btn-warning fw-semibold">📦 Ir a Pedidos</a>
                         <a href="productos.html" class="btn btn-outline-dark">🫕 Ir a Productos</a>
-                        <a href="usuarios.html" class="btn btn-outline-dark">👥 Ir a Usuarios</a>
+                        <a href="usuarios.html" id="btnAccesoUsuarios" class="btn btn-outline-dark">👥 Ir a Usuarios</a>
+                        <a href="../Index.html" class="btn btn-outline-secondary">🌐 Ver Tienda</a>
                     </div>
                 </div>
 
@@ -86,7 +89,7 @@
                         <button type="button" id="btnRestablecerEmpresa" class="btn btn-outline-secondary btn-sm">Restablecer por defecto</button>
                     </div>
 
-                    <form id="formDatosEmpresa">
+                    <form id="formDatosEmpresa" novalidate>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="empNombreComercial" class="form-label small fw-bold">Nombre comercial</label>
@@ -123,67 +126,146 @@
     <script src="../js/main.js"></script>
 
     <script>
-        function cerrarSesion() {
-            localStorage.removeItem('adminLogueado');
-            localStorage.removeItem('usuarioActivo');
-            window.location.href = 'login.html';
-        }
+        (function () {
+            const RESPALDO_EMPRESA = {
+                nombreComercial: "Vajillas y Chaskas",
+                marcaSecundaria: "Colores y Creaciones",
+                razonSocial: "Marino Lulayco - Cerámica Utilitaria",
+                artesano: "Marino Lulayco Dilas · Ceramista - Artesano",
+                direccion: "Av. Héroes del Cenepa #1559, Cajamarca - Perú",
+                telefono: "+51 959 469 543",
+                correo: "lulaycodilas@yahoo.com"
+            };
 
-        function llenarFormularioEmpresa() {
-            if (typeof obtenerDatosEmpresa !== 'function') return;
-            const data = obtenerDatosEmpresa();
-            document.getElementById('empNombreComercial').value = data.nombreComercial || '';
-            document.getElementById('empRazonSocial').value = data.razonSocial || '';
-            document.getElementById('empDireccion').value = data.direccion || '';
-            document.getElementById('empTelefono').value = data.telefono || '';
-            document.getElementById('empCorreo').value = data.correo || '';
-        }
+            function cerrarSesion() {
+                localStorage.removeItem("adminLogueado");
+                localStorage.removeItem("usuarioActivo");
+                window.location.href = "login.html";
+            }
 
-        document.getElementById('formDatosEmpresa').addEventListener('submit', function (e) {
-            e.preventDefault();
-            if (typeof guardarDatosEmpresa !== 'function') return;
+            window.cerrarSesion = cerrarSesion;
 
-            guardarDatosEmpresa({
-                nombreComercial: document.getElementById('empNombreComercial').value.trim(),
-                razonSocial: document.getElementById('empRazonSocial').value.trim(),
-                direccion: document.getElementById('empDireccion').value.trim(),
-                telefono: document.getElementById('empTelefono').value.trim(),
-                correo: document.getElementById('empCorreo').value.trim()
-            });
+            function leerArrayStorage(clave) {
+                try {
+                    const data = JSON.parse(localStorage.getItem(clave) || "[]");
+                    return Array.isArray(data) ? data : [];
+                } catch (e) {
+                    return [];
+                }
+            }
 
-            const msg = document.getElementById('msgGuardadoEmpresa');
-            msg.classList.remove('d-none');
-            setTimeout(() => msg.classList.add('d-none'), 3000);
-        });
+            function obtenerTotalPedidos() {
+                const lista = leerArrayStorage("listaPedidosAdmin");
+                let ultima = null;
+                try {
+                    ultima = JSON.parse(localStorage.getItem("ultima_orden_confirmada") || "null");
+                } catch (e) {
+                    ultima = null;
+                }
 
-        document.getElementById('btnRestablecerEmpresa').addEventListener('click', function () {
-            if (typeof DATOS_EMPRESA_DEFAULT !== 'undefined' && typeof guardarDatosEmpresa === 'function') {
-                guardarDatosEmpresa({ ...DATOS_EMPRESA_DEFAULT });
-                llenarFormularioEmpresa();
-                const msg = document.getElementById('msgGuardadoEmpresa');
-                msg.textContent = '✔ Valores por defecto restablecidos.';
-                msg.classList.remove('d-none');
+                if (ultima && ultima.codigo) {
+                    const yaExiste = lista.some((item) => item && item.codigo === ultima.codigo);
+                    return yaExiste ? lista.length : lista.length + 1;
+                }
+                return lista.length;
+            }
+
+            function llenarFormularioEmpresa() {
+                const data = typeof obtenerDatosEmpresa === "function"
+                    ? obtenerDatosEmpresa()
+                    : RESPALDO_EMPRESA;
+
+                document.getElementById("empNombreComercial").value = data.nombreComercial || "";
+                document.getElementById("empRazonSocial").value = data.razonSocial || "";
+                document.getElementById("empDireccion").value = data.direccion || "";
+                document.getElementById("empTelefono").value = data.telefono || "";
+                document.getElementById("empCorreo").value = data.correo || "";
+            }
+
+            function mostrarMensajeGuardado(texto) {
+                const msg = document.getElementById("msgGuardadoEmpresa");
+                if (!msg) return;
+                msg.textContent = texto || "✔ Datos actualizados y guardados.";
+                msg.classList.remove("d-none");
                 setTimeout(() => {
-                    msg.classList.add('d-none');
-                    msg.textContent = '✔ Datos actualizados y guardados.';
+                    msg.classList.add("d-none");
+                    msg.textContent = "✔ Datos actualizados y guardados.";
                 }, 3000);
             }
-        });
 
-        window.onload = function () {
-            const pedidos = JSON.parse(localStorage.getItem('listaPedidosAdmin')) || [];
-            document.getElementById('totalPedidosDash').textContent = pedidos.length;
+            document.getElementById("btnCerrarSesionSide")?.addEventListener("click", cerrarSesion);
+            document.getElementById("btnCerrarSesionTop")?.addEventListener("click", cerrarSesion);
 
-            const usuarioActivo = JSON.parse(localStorage.getItem('usuarioActivo'));
-            if (usuarioActivo && usuarioActivo.rol) {
-                document.getElementById('infoUsuarioDash').textContent = usuarioActivo.rol;
-            }
+            document.getElementById("formDatosEmpresa")?.addEventListener("submit", function (e) {
+                e.preventDefault();
+                if (typeof guardarDatosEmpresa !== "function") return;
 
-            if (typeof aplicarDatosEmpresa === 'function') {
-                aplicarDatosEmpresa();
-            }
-            llenarFormularioEmpresa();
-        };
+                guardarDatosEmpresa({
+                    nombreComercial: document.getElementById("empNombreComercial").value.trim(),
+                    razonSocial: document.getElementById("empRazonSocial").value.trim(),
+                    direccion: document.getElementById("empDireccion").value.trim(),
+                    telefono: document.getElementById("empTelefono").value.trim(),
+                    correo: document.getElementById("empCorreo").value.trim()
+                });
+
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                mostrarMensajeGuardado("✔ Datos actualizados y guardados.");
+            });
+
+            document.getElementById("btnRestablecerEmpresa")?.addEventListener("click", function () {
+                const base = typeof DATOS_EMPRESA_DEFAULT !== "undefined"
+                    ? { ...DATOS_EMPRESA_DEFAULT }
+                    : { ...RESPALDO_EMPRESA };
+
+                if (typeof guardarDatosEmpresa === "function") {
+                    guardarDatosEmpresa(base);
+                    llenarFormularioEmpresa();
+                    if (typeof aplicarDatosEmpresa === "function") {
+                        aplicarDatosEmpresa();
+                    }
+                    mostrarMensajeGuardado("✔ Valores por defecto restablecidos.");
+                }
+            });
+
+            document.addEventListener("DOMContentLoaded", function () {
+                document.getElementById("totalPedidosDash").textContent = String(obtenerTotalPedidos());
+
+                const reservas = leerArrayStorage("reservas_talleres_colores_creaciones");
+                const consultas = leerArrayStorage("mensajes_contacto_colores_creaciones");
+                const extraEl = document.getElementById("resumenActividadExtra");
+                if (extraEl) {
+                    extraEl.textContent = `${reservas.length} reservas de taller · ${consultas.length} consultas`;
+                }
+
+                let usuarioActivo = null;
+                try {
+                    usuarioActivo = JSON.parse(localStorage.getItem("usuarioActivo") || "null");
+                } catch (e) {
+                    usuarioActivo = null;
+                }
+
+                const rol = usuarioActivo && usuarioActivo.rol ? usuarioActivo.rol : "Administrador";
+                document.getElementById("infoUsuarioDash").textContent = rol;
+
+                const detalleUsuario = document.getElementById("detalleUsuarioDash");
+                if (detalleUsuario && usuarioActivo && usuarioActivo.correo) {
+                    detalleUsuario.textContent = `${usuarioActivo.nombre || usuarioActivo.correo} · ${usuarioActivo.correo}`;
+                }
+
+                if (rol !== "Administrador") {
+                    document.getElementById("navItemUsuarios")?.classList.add("d-none");
+                    document.getElementById("btnAccesoUsuarios")?.classList.add("d-none");
+                }
+
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+                llenarFormularioEmpresa();
+            });
+        })();
     </script>
 
     <!-- Bootstrap 5 JS Bundle -->

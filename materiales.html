@@ -25,6 +25,9 @@
         
         .btn-custom-blue { background-color: #0d233a; color: white; border: none; }
         .btn-custom-blue:hover { background-color: #081625; color: white; }
+
+        .paso-proceso-card { cursor: pointer; transition: all 0.2s ease; border-radius: 0.375rem; }
+        .paso-proceso-card:hover, .paso-proceso-card.activo { background-color: #ffffff; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08); }
         
         .extra-small { font-size: 0.75rem; }
     </style>
@@ -62,7 +65,7 @@
 
             <!-- Carrito / Acciones -->
             <div>
-                <a href="resumen.html" class="btn btn-outline-secondary btn-sm me-2">🛒 Mi pedido (0)</a>
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm me-2">🛒 Mi pedido (<span id="contadorPedidoMateriales">0</span>)</a>
             </div>
         </div>
 
@@ -88,10 +91,11 @@
         <p class="text-muted">Conoce los materiales y acabados detrás de nuestras piezas decorativas y utilitarias pintadas a mano con motivos florales, espirales y contrastes de color.</p>
 
         <!-- Filtros Rápidos -->
-        <div class="d-flex gap-2 mb-4">
-            <button class="btn btn-custom-blue btn-sm px-3 rounded-pill">Materia prima</button>
-            <button class="btn btn-outline-secondary btn-sm px-3 rounded-pill">Esmaltes y tintes</button>
-            <button class="btn btn-outline-secondary btn-sm px-3 rounded-pill">Herramientas</button>
+        <div id="filtrosMateriales" class="d-flex flex-wrap gap-2 mb-4">
+            <button type="button" class="btn btn-custom-blue btn-sm px-3 rounded-pill btn-filtro-material" data-filtro="materia-prima">Materia prima</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill btn-filtro-material" data-filtro="esmaltes">Esmaltes y tintes</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill btn-filtro-material" data-filtro="herramientas">Herramientas</button>
+            <button type="button" id="btnVerTodosMateriales" class="btn btn-outline-dark btn-sm px-3 rounded-pill">Ver todos</button>
         </div>
 
         <!-- Banner Principal de la Sección (Imagen + Cuadro Amarillo) -->
@@ -113,45 +117,51 @@
         <!-- Tarjetas de Categorías de Materiales -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h4 class="fw-bold text-dark mb-0">La materia de nuestras creaciones</h4>
-            <span class="text-muted small">Materiales 100% no tóxicos</span>
+            <span id="indicadorFiltroMateriales" class="text-muted small">Materiales 100% no tóxicos</span>
         </div>
 
-        <div class="row g-4 mb-5">
+        <div id="gridTarjetasMateriales" class="row g-4 mb-5">
             <!-- Tarjeta 1 -->
-            <div class="col-md-4">
+            <div class="col-md-4 tarjeta-material-col" data-categoria-material="materia-prima">
                 <div class="card h-100 border-0 shadow-sm">
                     <img src="https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=500&q=80" class="card-img-top object-fit-cover" style="height: 180px;" alt="Arcillas y gres">
-                    <div class="card-body">
-                        <span class="text-muted small text-uppercase">Tierra y cuerpo</span>
-                        <h5 class="card-title fw-bold mt-1">Arcillas y pastas</h5>
-                        <p class="card-text text-muted small">Cuerpos cerámicos modelados para dar forma a vasijas, floreros estilizados y piezas firmes de larga duración.</p>
-                        <a href="catalogo.html" class="text-warning text-decoration-none small fw-bold">Ver catálogo de arcillas &rarr;</a>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="text-muted small text-uppercase">Tierra y cuerpo</span>
+                            <h5 class="card-title fw-bold mt-1">Arcillas y pastas</h5>
+                            <p class="card-text text-muted small">Cuerpos cerámicos modelados para dar forma a vasijas, floreros estilizados y piezas firmes de larga duración.</p>
+                        </div>
+                        <a href="catalogo.html" data-catalogo-filtro="arcillas" class="enlace-catalogo-material text-warning text-decoration-none small fw-bold mt-2">Ver catálogo de arcillas &rarr;</a>
                     </div>
                 </div>
             </div>
 
             <!-- Tarjeta 2 -->
-            <div class="col-md-4">
+            <div class="col-md-4 tarjeta-material-col" data-categoria-material="esmaltes">
                 <div class="card h-100 border-0 shadow-sm">
                     <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=500&q=80" class="card-img-top object-fit-cover" style="height: 180px;" alt="Esmaltes y óxidos">
-                    <div class="card-body">
-                        <span class="text-muted small text-uppercase">Color y acabado</span>
-                        <h5 class="card-title fw-bold mt-1">Esmaltes y pigmentos</h5>
-                        <p class="card-text text-muted small">Tonos verdes, negro profundo, turquesa, terracota y crema aplicados a mano para lograr motivos florales y espirales llenos de vida.</p>
-                        <a href="catalogo.html" class="text-warning text-decoration-none small fw-bold">Ver muestra de esmaltes &rarr;</a>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="text-muted small text-uppercase">Color y acabado</span>
+                            <h5 class="card-title fw-bold mt-1">Esmaltes y pigmentos</h5>
+                            <p class="card-text text-muted small">Tonos verdes, negro profundo, turquesa, terracota y crema aplicados a mano para lograr motivos florales y espirales llenos de vida.</p>
+                        </div>
+                        <a href="catalogo.html" data-catalogo-filtro="esmaltes" class="enlace-catalogo-material text-warning text-decoration-none small fw-bold mt-2">Ver muestra de esmaltes &rarr;</a>
                     </div>
                 </div>
             </div>
 
             <!-- Tarjeta 3 -->
-            <div class="col-md-4">
+            <div class="col-md-4 tarjeta-material-col" data-categoria-material="herramientas">
                 <div class="card h-100 border-0 shadow-sm">
                     <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=500&q=80" class="card-img-top object-fit-cover" style="height: 180px;" alt="Herramientas de torneado">
-                    <div class="card-body">
-                        <span class="text-muted small text-uppercase">Oficio y detalle</span>
-                        <h5 class="card-title fw-bold mt-1">Pinceles y acabado artesanal</h5>
-                        <p class="card-text text-muted small">Trazos precisos a mano sobre superficies esmaltadas y bandas decorativas que hacen irrepetible cada pieza.</p>
-                        <a href="catalogo.html" class="text-warning text-decoration-none small fw-bold">Ver herramientas &rarr;</a>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="text-muted small text-uppercase">Oficio y detalle</span>
+                            <h5 class="card-title fw-bold mt-1">Pinceles y acabado artesanal</h5>
+                            <p class="card-text text-muted small">Trazos precisos a mano sobre superficies esmaltadas y bandas decorativas que hacen irrepetible cada pieza.</p>
+                        </div>
+                        <a href="catalogo.html" data-catalogo-filtro="herramientas" class="enlace-catalogo-material text-warning text-decoration-none small fw-bold mt-2">Ver herramientas &rarr;</a>
                     </div>
                 </div>
             </div>
@@ -162,21 +172,31 @@
             <div class="col-lg-8">
                 <h4 class="fw-bold text-dark mb-4">De la arcilla a la mesa.</h4>
                 <div class="row g-3">
-                    <div class="col-md-4 border-start border-warning border-3 ps-3">
-                        <span class="display-6 fw-bold text-warning">01</span>
-                        <h6 class="fw-bold text-dark mt-1">Modelado</h6>
-                        <p class="text-muted small mb-0">Amasado y estructuración en torno artesanal pieza por pieza.</p>
+                    <div class="col-md-4">
+                        <div class="paso-proceso-card activo border-start border-warning border-3 p-3" data-paso-proceso="modelado">
+                            <span class="display-6 fw-bold text-warning">01</span>
+                            <h6 class="fw-bold text-dark mt-1">Modelado</h6>
+                            <p class="text-muted small mb-0">Amasado y estructuración en torno artesanal pieza por pieza.</p>
+                        </div>
                     </div>
-                    <div class="col-md-4 border-start border-warning border-3 ps-3">
-                        <span class="display-6 fw-bold text-warning">02</span>
-                        <h6 class="fw-bold text-dark mt-1">Secado y bizcochado</h6>
-                        <p class="text-muted small mb-0">Secado lento al aire y primer horneado a 900°C.</p>
+                    <div class="col-md-4">
+                        <div class="paso-proceso-card border-start border-warning border-3 p-3" data-paso-proceso="bizcochado">
+                            <span class="display-6 fw-bold text-warning">02</span>
+                            <h6 class="fw-bold text-dark mt-1">Secado y bizcochado</h6>
+                            <p class="text-muted small mb-0">Secado lento al aire y primer horneado a 900°C.</p>
+                        </div>
                     </div>
-                    <div class="col-md-4 border-start border-warning border-3 ps-3">
-                        <span class="display-6 fw-bold text-warning">03</span>
-                        <h6 class="fw-bold text-dark mt-1">Esmaltado</h6>
-                        <p class="text-muted small mb-0">Inmersión y quema final en horno a más de 1200°C.</p>
+                    <div class="col-md-4">
+                        <div class="paso-proceso-card border-start border-warning border-3 p-3" data-paso-proceso="esmaltado">
+                            <span class="display-6 fw-bold text-warning">03</span>
+                            <h6 class="fw-bold text-dark mt-1">Esmaltado</h6>
+                            <p class="text-muted small mb-0">Inmersión y quema final en horno a más de 1200°C.</p>
+                        </div>
                     </div>
+                </div>
+
+                <div id="detallePasoProceso" class="mt-3 p-3 bg-white border rounded small text-dark">
+                    <strong>Paso 01 — Modelado:</strong> Se amasa la arcilla para eliminar burbujas de aire y se forma cada pieza a mano o en torno logrando paredes uniformes.
                 </div>
             </div>
             <div class="col-lg-4">
@@ -254,12 +274,101 @@
 
     <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
+
+    <!-- Funcionalidades interactivas para materiales e insumos -->
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof aplicarDatosEmpresa === "function") {
-                aplicarDatosEmpresa();
+        (function () {
+            const DETALLES_PASOS = {
+                modelado: "<strong>Paso 01 — Modelado:</strong> Se amasa la arcilla para eliminar burbujas de aire y se forma cada pieza a mano o en torno logrando paredes uniformes.",
+                bizcochado: "<strong>Paso 02 — Secado y bizcochado:</strong> Las piezas reposan hasta alcanzar punto cuero y se queman a 900°C para darles firmeza antes del esmaltado.",
+                esmaltado: "<strong>Paso 03 — Esmaltado:</strong> Se aplican pigmentos y esmaltes libres de plomo y se hornean por encima de 1200°C para un acabado resistente y apto para alimentos."
+            };
+
+            function actualizarContadorPedido() {
+                const span = document.getElementById("contadorPedidoMateriales");
+                if (!span) return;
+                try {
+                    const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    const total = Array.isArray(pedido)
+                        ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
+                        : 0;
+                    span.textContent = String(total);
+                } catch (e) {
+                    span.textContent = "0";
+                }
             }
-        });
+
+            function aplicarFiltroMaterial(filtroActivo) {
+                const cols = document.querySelectorAll("#gridTarjetasMateriales .tarjeta-material-col");
+                const botones = document.querySelectorAll("#filtrosMateriales .btn-filtro-material");
+                const indicador = document.getElementById("indicadorFiltroMateriales");
+
+                botones.forEach((btn) => {
+                    const activa = filtroActivo !== null && btn.dataset.filtro === filtroActivo;
+                    btn.classList.toggle("btn-custom-blue", activa);
+                    btn.classList.toggle("btn-outline-secondary", !activa);
+                });
+
+                cols.forEach((col) => {
+                    const visible = filtroActivo === null || col.dataset.categoriaMaterial === filtroActivo;
+                    col.classList.toggle("d-none", !visible);
+                });
+
+                if (indicador) {
+                    if (filtroActivo === "materia-prima") {
+                        indicador.textContent = "Mostrando: Materia prima · 100% no tóxicos";
+                    } else if (filtroActivo === "esmaltes") {
+                        indicador.textContent = "Mostrando: Esmaltes y tintes · 100% no tóxicos";
+                    } else if (filtroActivo === "herramientas") {
+                        indicador.textContent = "Mostrando: Herramientas · 100% no tóxicos";
+                    } else {
+                        indicador.textContent = "Mostrando todas las categorías · Materiales 100% no tóxicos";
+                    }
+                }
+            }
+
+            window.addEventListener("load", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                actualizarContadorPedido();
+                aplicarFiltroMaterial("materia-prima");
+
+                document.querySelectorAll("#filtrosMateriales .btn-filtro-material").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        aplicarFiltroMaterial(btn.dataset.filtro || null);
+                    });
+                });
+
+                document.getElementById("btnVerTodosMateriales")?.addEventListener("click", function () {
+                    aplicarFiltroMaterial(null);
+                });
+
+                document.querySelectorAll(".paso-proceso-card").forEach((card) => {
+                    card.addEventListener("click", function () {
+                        document.querySelectorAll(".paso-proceso-card").forEach((c) => {
+                            c.classList.remove("activo");
+                        });
+                        card.classList.add("activo");
+                        const clave = card.dataset.pasoProceso || "modelado";
+                        const box = document.getElementById("detallePasoProceso");
+                        if (box && DETALLES_PASOS[clave]) {
+                            box.innerHTML = DETALLES_PASOS[clave];
+                        }
+                    });
+                });
+
+                document.querySelectorAll(".enlace-catalogo-material").forEach((enlace) => {
+                    enlace.addEventListener("click", function () {
+                        const filtro = enlace.dataset.catalogoFiltro || "";
+                        if (filtro) {
+                            localStorage.setItem("filtro_catalogo_sugerido", filtro);
+                        }
+                    });
+                });
+            });
+        })();
     </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>

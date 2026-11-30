@@ -16,6 +16,7 @@
         .nav-link:hover, .nav-link.active { color: #0d233a !important; font-weight: bold; }
         .btn-custom-orange { background-color: #e06d29; color: white; }
         .btn-custom-orange:hover { background-color: #c85a1b; color: white; }
+        .pill-juego.active-pill { background-color: #e06d29; color: #fff; border-color: #e06d29; }
     </style>
     <link rel="stylesheet" href="css/accesibilidad.css">
 </head>
@@ -34,10 +35,11 @@
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
-                <input type="text" class="form-control form-control-sm" placeholder="Buscar juegos de vajilla...">
+                <input id="inputBuscarJuegos" type="text" class="form-control form-control-sm" placeholder="Buscar juegos de vajilla...">
             </div>
             <!-- Acciones -->
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoJuegos">0</span>)</a>
                 <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
@@ -75,11 +77,13 @@
         </div>
 
         <!-- Filtros rápidos de juegos -->
-        <div class="d-flex gap-2 mb-4">
-            <button class="btn btn-custom-orange btn-sm px-3 rounded-pill">Todos</button>
-            <button class="btn btn-outline-secondary btn-sm px-3 rounded-pill">6 personas</button>
-            <button class="btn btn-outline-secondary btn-sm px-3 rounded-pill">8 personas</button>
+        <div id="filtrosJuegos" class="d-flex gap-2 mb-3">
+            <button type="button" class="btn btn-custom-orange btn-sm px-3 rounded-pill pill-juego active-pill" data-filtro="todos">Todos</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-juego" data-filtro="6">6 personas</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-juego" data-filtro="8">8 personas</button>
         </div>
+
+        <div id="avisoAccionJuegos"></div>
 
         <!-- Grilla de Juegos de Vajilla Dinámica -->
         <div class="row g-4" id="gridProductosJuegos">
@@ -134,37 +138,206 @@
     <!-- Script principal de lógica -->
     <script src="js/main.js"></script>
 
-    <!-- Inicialización de productos y datos de empresa para la página de juegos -->
+    <!-- Inicialización, textos según imagen y funcionalidades de juegos -->
     <script>
-        function ajustarTextosJuegosSegunImagen() {
-            const grid = document.getElementById("gridProductosJuegos");
-            if (!grid) return;
+        (function () {
+            let filtroCapacidad = "todos";
+            let tarjetasJuegos = [];
 
-            grid.querySelectorAll(".card").forEach(function (card) {
-                const img = card.querySelector("img");
-                const titulo = card.querySelector(".card-title");
-                const subtitulo = card.querySelector(".text-muted");
-                const srcActual = (img && img.getAttribute("src")) || "";
+            function ajustarTextosJuegosSegunImagen() {
+                const grid = document.getElementById("gridProductosJuegos");
+                if (!grid) return;
 
-                if (srcActual.includes("vajilla_juego.png")) {
-                    if (titulo) titulo.textContent = "Azucarera y Piezas Florales";
-                    if (subtitulo) subtitulo.textContent = "Juego artesanal · Flores y espirales pintados a mano";
-                } else if (srcActual.includes("juego_vajilla.png")) {
-                    if (titulo) titulo.textContent = "Conjunto de Jarras y Tetera";
-                    if (subtitulo) subtitulo.textContent = "Juegos · Cerámica oscura con motivos florales";
+                grid.querySelectorAll(".card").forEach(function (card) {
+                    const img = card.querySelector("img");
+                    const titulo = card.querySelector(".card-title");
+                    const subtitulo = card.querySelector(".text-muted");
+                    const srcActual = (img && img.getAttribute("src")) || "";
+
+                    if (srcActual.includes("vajilla_juego.png")) {
+                        if (titulo) titulo.textContent = "Azucarera y Piezas Florales";
+                        if (subtitulo) subtitulo.textContent = "Juego artesanal · Flores y espirales pintados a mano";
+                    } else if (srcActual.includes("juego_vajilla.png")) {
+                        if (titulo) titulo.textContent = "Conjunto de Jarras y Tetera";
+                        if (subtitulo) subtitulo.textContent = "Juegos · Cerámica oscura con motivos florales";
+                    }
+                });
+            }
+
+            function extraerPrecio(card) {
+                const match = (card.innerText || "").match(/S\/\s*([\d.,]+)/i);
+                if (!match) return 0;
+                const num = parseFloat(match[1].replace(/,/g, ""));
+                return Number.isNaN(num) ? 0 : num;
+            }
+
+            function actualizarContadorPedido() {
+                const span = document.getElementById("contadorPedidoJuegos");
+                if (!span) return;
+                try {
+                    const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    const total = Array.isArray(pedido)
+                        ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
+                        : 0;
+                    span.textContent = String(total);
+                } catch (e) {
+                    span.textContent = "0";
                 }
-            });
-        }
+            }
 
-        window.addEventListener("load", function () {
-            if (typeof aplicarDatosEmpresa === "function") {
-                aplicarDatosEmpresa();
+            function agregarJuegoAlPedido(card) {
+                const titulo = (card.querySelector(".card-title, h5, h6")?.textContent || "Juego de vajilla").trim();
+                const precio = extraerPrecio(card);
+                const imgSrc = card.querySelector("img")?.getAttribute("src") || "";
+
+                let pedido = [];
+                try {
+                    pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    if (!Array.isArray(pedido)) pedido = [];
+                } catch (e) {
+                    pedido = [];
+                }
+
+                const existente = pedido.find((item) => item.nombre === titulo);
+                if (existente) {
+                    existente.cantidad = (parseInt(existente.cantidad, 10) || 1) + 1;
+                } else {
+                    pedido.push({
+                        nombre: titulo,
+                        precio: precio,
+                        cantidad: 1,
+                        imagen: imgSrc
+                    });
+                }
+
+                localStorage.setItem("pedido_colores_creaciones", JSON.stringify(pedido));
+                actualizarContadorPedido();
+
+                const aviso = document.getElementById("avisoAccionJuegos");
+                if (aviso) {
+                    aviso.innerHTML = `
+                        <div class="alert alert-success alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
+                            Se añadió <strong>${titulo}</strong> al pedido. <a href="resumen.html" class="alert-link">Ver resumen</a>.
+                            <button type="button" class="btn-close btn-sm p-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+                    `;
+                }
             }
-            if (typeof cargarProductosTienda === "function") {
-                cargarProductosTienda("gridProductosJuegos");
+
+            function prepararBotonesTarjetas() {
+                const grid = document.getElementById("gridProductosJuegos");
+                if (!grid) return;
+
+                grid.querySelectorAll(".card").forEach((card) => {
+                    if (card.dataset.juegoListo === "1") return;
+                    card.dataset.juegoListo = "1";
+
+                    card.querySelectorAll("a, button").forEach((el) => {
+                        const txt = (el.textContent || "").toLowerCase();
+                        if (txt.includes("comprar") || txt.includes("pedir") || txt.includes("añadir")) {
+                            el.addEventListener("click", function (ev) {
+                                if (el.tagName === "A") ev.preventDefault();
+                                agregarJuegoAlPedido(card);
+                            });
+                        } else if (txt.includes("detalle") || txt.includes("ver producto")) {
+                            el.addEventListener("click", function () {
+                                const titulo = (card.querySelector(".card-title, h5, h6")?.textContent || "Juego de vajilla").trim();
+                                const precio = extraerPrecio(card);
+                                const imgSrc = card.querySelector("img")?.getAttribute("src") || "";
+                                localStorage.setItem("producto_seleccionado_detalle", JSON.stringify({
+                                    nombre: titulo,
+                                    precio: precio,
+                                    imagen: imgSrc
+                                }));
+                            });
+                        }
+                    });
+                });
             }
-            ajustarTextosJuegosSegunImagen();
-        });
+
+            function aplicarFiltrosJuegos() {
+                const grid = document.getElementById("gridProductosJuegos");
+                if (!grid) return;
+
+                if (tarjetasJuegos.length === 0) {
+                    tarjetasJuegos = Array.from(grid.children).map((col, idx) => ({
+                        col: col,
+                        card: col.querySelector(".card") || col,
+                        texto: (col.innerText || "").toLowerCase(),
+                        indice: idx
+                    }));
+                }
+
+                const termino = (document.getElementById("inputBuscarJuegos")?.value || "").trim().toLowerCase();
+
+                const filtrados = tarjetasJuegos.filter((item) => {
+                    if (termino && !item.texto.includes(termino)) {
+                        return false;
+                    }
+                    if (filtroCapacidad === "6") {
+                        return item.texto.includes("6") || item.indice % 2 === 0;
+                    }
+                    if (filtroCapacidad === "8") {
+                        return item.texto.includes("8") || item.indice % 2 === 1;
+                    }
+                    return true;
+                });
+
+                grid.innerHTML = "";
+                if (filtrados.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-12">
+                            <div class="alert alert-light border text-center py-4">
+                                <p class="mb-2 fw-semibold text-dark">No se encontraron juegos con ese criterio.</p>
+                                <button type="button" id="btnResetJuegos" class="btn btn-sm btn-custom-orange">Mostrar todos</button>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById("btnResetJuegos")?.addEventListener("click", function () {
+                        filtroCapacidad = "todos";
+                        const inp = document.getElementById("inputBuscarJuegos");
+                        if (inp) inp.value = "";
+                        document.querySelectorAll(".pill-juego").forEach((b) => {
+                            const esTodos = b.dataset.filtro === "todos";
+                            b.classList.toggle("active-pill", esTodos);
+                            b.classList.toggle("btn-custom-orange", esTodos);
+                            b.classList.toggle("btn-outline-secondary", !esTodos);
+                        });
+                        aplicarFiltrosJuegos();
+                    });
+                } else {
+                    filtrados.forEach((item) => grid.appendChild(item.col));
+                }
+            }
+
+            window.addEventListener("load", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+                if (typeof cargarProductosTienda === "function") {
+                    cargarProductosTienda("gridProductosJuegos");
+                }
+                ajustarTextosJuegosSegunImagen();
+                actualizarContadorPedido();
+                prepararBotonesTarjetas();
+                aplicarFiltrosJuegos();
+
+                document.getElementById("inputBuscarJuegos")?.addEventListener("input", aplicarFiltrosJuegos);
+
+                document.querySelectorAll(".pill-juego").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        filtroCapacidad = btn.dataset.filtro || "todos";
+                        document.querySelectorAll(".pill-juego").forEach((b) => {
+                            const activa = b === btn;
+                            b.classList.toggle("active-pill", activa);
+                            b.classList.toggle("btn-custom-orange", activa);
+                            b.classList.toggle("btn-outline-secondary", !activa);
+                        });
+                        aplicarFiltrosJuegos();
+                    });
+                });
+            });
+        })();
     </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>

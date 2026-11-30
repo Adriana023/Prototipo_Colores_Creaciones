@@ -25,9 +25,10 @@
                 </div>
             </a>
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
-                <input type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
+                <input id="buscadorIndex" type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos..." aria-label="Buscar vajillas o juegos">
             </div>
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedido" data-contador-pedido>0</span>)</a>
                 <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
@@ -283,14 +284,28 @@
     <!-- Tu script centralizado de lógica general -->
     <script src="js/main.js"></script>
 
-    <!-- Inicialización de productos y datos de empresa para la página de inicio -->
+    <!-- Inicialización de productos, buscador y datos de empresa para la página de inicio -->
     <script>
-        window.onload = function() {
-            if (typeof aplicarDatosEmpresa === 'function') {
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof aplicarDatosEmpresa === "function") {
                 aplicarDatosEmpresa();
             }
-            cargarProductosTienda('gridProductosIndex');
-        };
+            if (typeof cargarProductosTienda === "function") {
+                cargarProductosTienda("gridProductosIndex");
+            }
+            if (typeof actualizarContadorPedidoGlobal === "function") {
+                actualizarContadorPedidoGlobal();
+            }
+
+            const buscador = document.getElementById("buscadorIndex");
+            buscador?.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    const q = encodeURIComponent(buscador.value.trim());
+                    window.location.href = q ? `catalogo.html?q=${q}` : "catalogo.html";
+                }
+            });
+        });
     </script>
     <script src="js/accesibilidad-compartida.js"></script>
     <script src="js/accesibilidad.js"></script>

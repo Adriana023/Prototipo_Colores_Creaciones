@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const speechSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
     if (!page || !widget || !sharedAccessibility || !trigger || !panel || !closeButton) {
-        console.error("No se pudo inicializar el panel de accesibilidad: falta su estructura HTML.");
         return;
     }
 
@@ -31,14 +30,26 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         Object.keys(toggleModes).forEach(function (mode) {
             const button = document.querySelector('[data-toggle="' + mode + '"]');
-            button.setAttribute("aria-pressed", String(preferences[mode]));
+            if (button) {
+                button.setAttribute("aria-pressed", String(Boolean(preferences[mode])));
+            }
         });
-        fontValue.value = preferences.fontPercent + " %";
-        zoomValue.value = Math.round(preferences.pageZoom * 100) + " %";
-        document.getElementById("a11y-font-down").disabled = preferences.fontPercent <= 80;
-        document.getElementById("a11y-font-up").disabled = preferences.fontPercent >= 200;
-        document.getElementById("a11y-zoom-down").disabled = preferences.pageZoom <= 1;
-        document.getElementById("a11y-zoom-up").disabled = preferences.pageZoom >= 1.3;
+        if (fontValue) {
+            fontValue.value = preferences.fontPercent + " %";
+        }
+        if (zoomValue) {
+            zoomValue.value = Math.round(preferences.pageZoom * 100) + " %";
+        }
+
+        const fontDown = document.getElementById("a11y-font-down");
+        const fontUp = document.getElementById("a11y-font-up");
+        const zoomDown = document.getElementById("a11y-zoom-down");
+        const zoomUp = document.getElementById("a11y-zoom-up");
+
+        if (fontDown) fontDown.disabled = preferences.fontPercent <= 80;
+        if (fontUp) fontUp.disabled = preferences.fontPercent >= 200;
+        if (zoomDown) zoomDown.disabled = preferences.pageZoom <= 1;
+        if (zoomUp) zoomUp.disabled = preferences.pageZoom >= 1.3;
     }
 
     function savePreferences() {
@@ -101,27 +112,27 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    document.getElementById("a11y-font-down").addEventListener("click", function () {
+    document.getElementById("a11y-font-down")?.addEventListener("click", function () {
         preferences.fontPercent = Math.max(80, preferences.fontPercent - 10);
         savePreferences();
     });
 
-    document.getElementById("a11y-font-up").addEventListener("click", function () {
+    document.getElementById("a11y-font-up")?.addEventListener("click", function () {
         preferences.fontPercent = Math.min(200, preferences.fontPercent + 10);
         savePreferences();
     });
 
-    document.getElementById("a11y-font-reset").addEventListener("click", function () {
+    document.getElementById("a11y-font-reset")?.addEventListener("click", function () {
         preferences.fontPercent = 100;
         savePreferences();
     });
 
-    document.getElementById("a11y-zoom-down").addEventListener("click", function () {
+    document.getElementById("a11y-zoom-down")?.addEventListener("click", function () {
         preferences.pageZoom = Math.max(1, Math.round((preferences.pageZoom - 0.1) * 10) / 10);
         savePreferences();
     });
 
-    document.getElementById("a11y-zoom-up").addEventListener("click", function () {
+    document.getElementById("a11y-zoom-up")?.addEventListener("click", function () {
         preferences.pageZoom = Math.min(1.3, Math.round((preferences.pageZoom + 0.1) * 10) / 10);
         savePreferences();
     });
@@ -135,9 +146,9 @@ document.addEventListener("DOMContentLoaded", function () {
     let activeUtterance = null;
 
     function updateSpeechControls() {
-        pauseButton.disabled = !speechSupported || !speechActive || speechPaused;
-        resumeButton.disabled = !speechSupported || !speechActive || !speechPaused;
-        stopButton.disabled = !speechSupported || !speechActive;
+        if (pauseButton) pauseButton.disabled = !speechSupported || !speechActive || speechPaused;
+        if (resumeButton) resumeButton.disabled = !speechSupported || !speechActive || !speechPaused;
+        if (stopButton) stopButton.disabled = !speechSupported || !speechActive;
     }
 
     function stopNarration(message) {
@@ -145,10 +156,14 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
         activeUtterance = null;
-        window.speechSynthesis.cancel();
+        try {
+            window.speechSynthesis.cancel();
+        } catch (e) {
+            // Ignora fallos del motor de voz
+        }
         speechActive = false;
         speechPaused = false;
-        if (message) {
+        if (message && speechStatus) {
             speechStatus.textContent = message;
         }
         updateSpeechControls();
@@ -156,14 +171,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!speechSupported) {
         [speakButton, pauseButton, resumeButton, stopButton].forEach(function (button) {
-            button.disabled = true;
+            if (button) button.disabled = true;
         });
-        speechStatus.textContent = "La lectura en voz alta no está disponible en este navegador.";
+        if (speechStatus) {
+            speechStatus.textContent = "La lectura en voz alta no está disponible en este navegador.";
+        }
     } else {
-        speakButton.addEventListener("click", function () {
-            const text = page.innerText.trim();
+        speakButton?.addEventListener("click", function () {
+            const text = (page.innerText || "").trim();
             if (!text) {
-                speechStatus.textContent = "No hay contenido disponible para leer.";
+                if (speechStatus) speechStatus.textContent = "No hay contenido disponible para leer.";
                 return;
             }
             window.speechSynthesis.cancel();
@@ -175,7 +192,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     return;
                 }
                 speechActive = true;
-                speechStatus.textContent = speechPaused ? "Lectura pausada." : "Lectura en curso.";
+                if (speechStatus) {
+                    speechStatus.textContent = speechPaused ? "Lectura pausada." : "Lectura en curso.";
+                }
                 updateSpeechControls();
             };
             utterance.onend = function () {
@@ -185,7 +204,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 activeUtterance = null;
                 speechActive = false;
                 speechPaused = false;
-                speechStatus.textContent = "Lectura finalizada.";
+                if (speechStatus) speechStatus.textContent = "Lectura finalizada.";
                 updateSpeechControls();
             };
             utterance.onerror = function (event) {
@@ -195,31 +214,33 @@ document.addEventListener("DOMContentLoaded", function () {
                 activeUtterance = null;
                 speechActive = false;
                 speechPaused = false;
-                speechStatus.textContent = "No se pudo completar la lectura: " + event.error + ".";
+                if (speechStatus) {
+                    speechStatus.textContent = "No se pudo completar la lectura: " + (event && event.error ? event.error : "error") + ".";
+                }
                 updateSpeechControls();
             };
             speechActive = true;
             speechPaused = false;
             window.speechSynthesis.speak(utterance);
-            speechStatus.textContent = "Preparando lectura.";
+            if (speechStatus) speechStatus.textContent = "Preparando lectura.";
             updateSpeechControls();
         });
 
-        pauseButton.addEventListener("click", function () {
+        pauseButton?.addEventListener("click", function () {
             window.speechSynthesis.pause();
             speechPaused = true;
-            speechStatus.textContent = "Lectura pausada.";
+            if (speechStatus) speechStatus.textContent = "Lectura pausada.";
             updateSpeechControls();
         });
 
-        resumeButton.addEventListener("click", function () {
+        resumeButton?.addEventListener("click", function () {
             window.speechSynthesis.resume();
             speechPaused = false;
-            speechStatus.textContent = "Lectura reanudada.";
+            if (speechStatus) speechStatus.textContent = "Lectura reanudada.";
             updateSpeechControls();
         });
 
-        stopButton.addEventListener("click", function () {
+        stopButton?.addEventListener("click", function () {
             stopNarration("Lectura detenida.");
         });
 
@@ -239,7 +260,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    document.getElementById("a11y-reset").addEventListener("click", function () {
+    document.getElementById("a11y-reset")?.addEventListener("click", function () {
         preferences = sharedAccessibility.resetPreferences();
         syncControls();
         stopNarration("Configuración restablecida. Las opciones visuales fueron eliminadas.");

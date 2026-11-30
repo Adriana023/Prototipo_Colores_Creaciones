@@ -20,8 +20,19 @@ const IMAGENES_CATALOGO_DEFAULT = {
     vajilla: "assets/Catalogo/vajilla_juego.png"
 };
 
+function leerJSONSeguro(clave, respaldo) {
+    try {
+        const raw = localStorage.getItem(clave);
+        if (!raw) return respaldo;
+        const parsed = JSON.parse(raw);
+        return parsed !== null && parsed !== undefined ? parsed : respaldo;
+    } catch (e) {
+        return respaldo;
+    }
+}
+
 function obtenerDatosEmpresa() {
-    const guardado = JSON.parse(localStorage.getItem("datosEmpresaColores&Creaciones"));
+    const guardado = leerJSONSeguro("datosEmpresaColores&Creaciones", null);
     if (!guardado || typeof guardado !== "object") {
         return { ...DATOS_EMPRESA_DEFAULT };
     }
@@ -30,7 +41,6 @@ function obtenerDatosEmpresa() {
     const razonLimpia = typeof guardado.razonSocial === "string" ? guardado.razonSocial.trim() : "";
     const direccionLimpia = typeof guardado.direccion === "string" ? guardado.direccion.trim() : "";
 
-    // Si en localStorage quedó el nombre anterior de plantilla o la dirección anterior, priorizamos los datos actuales
     const esNombreObsoleto =
         nombreLimpio.toLowerCase() === "vajillas y chaskas" ||
         nombreLimpio.toLowerCase() === "vajilla y chaskas";
@@ -133,12 +143,62 @@ function aplicarDatosEmpresa() {
     });
 
     actualizarEnlacesContacto(data);
+    actualizarContadorPedidoGlobal();
+}
+
+function obtenerPedidoActual() {
+    const pedido = leerJSONSeguro("pedido_colores_creaciones", []);
+    return Array.isArray(pedido) ? pedido : [];
+}
+
+function guardarPedidoActual(pedido) {
+    const lista = Array.isArray(pedido) ? pedido : [];
+    localStorage.setItem("pedido_colores_creaciones", JSON.stringify(lista));
+
+    const cantidadArticulos = lista.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0);
+    const subtotal = lista.reduce((acc, item) => {
+        const precio = parseFloat(item.precio);
+        const cant = parseInt(item.cantidad, 10) || 1;
+        return acc + ((Number.isFinite(precio) ? precio : 0) * cant);
+    }, 0);
+
+    localStorage.setItem("resumen_pedido_calculado", JSON.stringify({
+        cantidadArticulos,
+        subtotal
+    }));
+
+    actualizarContadorPedidoGlobal(cantidadArticulos);
+}
+
+function actualizarContadorPedidoGlobal(cantidadForzada) {
+    let totalPiezas = typeof cantidadForzada === "number" ? cantidadForzada : null;
+    if (totalPiezas === null) {
+        const pedido = obtenerPedidoActual();
+        totalPiezas = pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0);
+    }
+
+    const selectores = [
+        "#contadorPedido",
+        "#contadorPedidoEnvio",
+        "#contadorPedidoResumen",
+        "#contadorPedidoCatalogo",
+        "#contadorPedidoJuegos",
+        "#contadorPedidoDetalle",
+        "#contadorPedidoPersonalizar",
+        "#contadorPedidoMateriales",
+        "#contadorPedidoTalleres",
+        "#contadorPedidoContacto",
+        "[data-contador-pedido]"
+    ];
+
+    document.querySelectorAll(selectores.join(",")).forEach(el => {
+        el.textContent = String(totalPiezas);
+    });
 }
 
 function obtenerImagenCatalogo(producto) {
     if (producto && typeof producto.imagen === "string" && producto.imagen.trim() !== "") {
         const imgTrim = producto.imagen.trim();
-        // Si es una imagen subida en base64 o una URL/ruta explícita de assets/Catalogo, la respetamos
         if (
             imgTrim.startsWith("data:image") ||
             imgTrim.startsWith("http") ||
@@ -158,10 +218,22 @@ function obtenerImagenCatalogo(producto) {
     return IMAGENES_CATALOGO_DEFAULT.plato;
 }
 
+function obtenerProductosCatalogo() {
+    const guardado = leerJSONSeguro("listaProductosAdmin", null);
+    if (Array.isArray(guardado)) {
+        return guardado;
+    }
+    return [
+        { nombre: "Plato Llano Artesanal", categoria: "Vajilla Unitaria", precio: "45.00", stock: 10, imagen: "assets/Catalogo/plato_artesanal.png" },
+        { nombre: "Juego Dúo Azul Cobalto", categoria: "Juegos", precio: "240.00", stock: 5, imagen: "assets/Catalogo/juego_vajilla.png" },
+        { nombre: "Juego de Vajilla Familiar", categoria: "Vajillas", precio: "380.00", stock: 6, imagen: "assets/Catalogo/vajilla_juego.png" }
+    ];
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     const empresaActual = obtenerDatosEmpresa();
 
-    // 0. Aplicar nombre, dirección y datos de contacto en las vistas que tengan data-empresa
+    // 0. Aplicar nombre, dirección, datos de contacto y contador de pedido
     aplicarDatosEmpresa();
 
     // 1. Cargar productos sincronizados si existe el contenedor
@@ -171,11 +243,12 @@ document.addEventListener("DOMContentLoaded", function () {
         cargarProductosTienda("contenedor-productos");
     }
 
-    // 2. Interacción para seleccionar métodos de pago en la pasarela de envíos
+    // 2. Interacción para seleccionar métodos de pago (solo si la vista no gestiona su propio listener)
     const paymentCards = document.querySelectorAll(".payment-method-card");
     const paymentBox = document.getElementById("payment-details-box");
 
-    if (paymentCards.length > 0 && paymentBox) {
+    if (paymentCards.length > 0 && paymentBox && !paymentBox.dataset.paymentBound) {
+        paymentBox.dataset.paymentBound = "true";
         paymentCards.forEach(card => {
             card.addEventListener("click", function () {
                 paymentCards.forEach(c => c.classList.remove("active"));
@@ -193,40 +266,68 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 3. Formulario de envío
+    // 3. Formulario de envío (solo si la vista no gestiona su propio submit)
     const form = document.getElementById("checkout-form");
     const confirmationBox = document.getElementById("confirmation-message-box");
 
-    if (form) {
+    if (form && !form.dataset.checkoutBound) {
+        form.dataset.checkoutBound = "true";
         form.addEventListener("submit", function (e) {
             e.preventDefault();
-            
-            const nombre = document.getElementById("input-nombre").value.trim();
-            const telefono = document.getElementById("input-telefono").value.trim();
-            const correo = document.getElementById("input-correo").value.trim();
-            const direccion = document.getElementById("input-direccion").value.trim();
+
+            const nombre = (document.getElementById("input-nombre")?.value || "").trim();
+            const telefono = (document.getElementById("input-telefono")?.value || "").trim();
+            const correo = (document.getElementById("input-correo")?.value || "").trim();
+            const direccion = (document.getElementById("input-direccion")?.value || "").trim();
             const checkActivar = document.getElementById("check-activar");
 
             if (!nombre || !telefono || !correo || !direccion) {
-                alert("Por favor, completa todos los campos obligatorios (*) antes de realizar el pago.");
+                if (confirmationBox) {
+                    confirmationBox.innerHTML = `
+                        <div class="alert alert-danger py-2 px-3 small mb-0">
+                            Por favor, completa todos los campos obligatorios (*) antes de realizar el pago.
+                        </div>
+                    `;
+                }
                 return;
             }
 
             if (checkActivar && !checkActivar.checked) {
-                alert("Debes marcar la casilla para activar y aceptar los términos del pago y envío.");
+                if (confirmationBox) {
+                    confirmationBox.innerHTML = `
+                        <div class="alert alert-warning py-2 px-3 small mb-0">
+                            Debes marcar la casilla para activar y aceptar los términos del pago y envío.
+                        </div>
+                    `;
+                }
                 return;
             }
+
+            const totalOrden = leerJSONSeguro("resumen_pedido_calculado", { subtotal: 0 }).subtotal || 0;
+            const codigoOrden = `VYC-${Date.now().toString().slice(-6)}`;
+            const ordenRegistrada = {
+                codigo: codigoOrden,
+                cliente: nombre,
+                telefono,
+                correo,
+                direccion,
+                total: totalOrden,
+                fecha: new Date().toLocaleString("es-PE")
+            };
+
+            localStorage.setItem("ultima_orden_confirmada", JSON.stringify(ordenRegistrada));
+            guardarPedidoActual([]);
 
             if (confirmationBox) {
                 confirmationBox.innerHTML = `
                     <div class="alert alert-success shadow-sm p-3 mt-3">
-                        <h5 class="alert-heading fw-bold">🎉 ¡Pago y Pedido Activado y Aceptado!</h5>
+                        <h5 class="alert-heading fw-bold">🎉 ¡Pago y Pedido Activado y Aceptado! (Orden #${codigoOrden})</h5>
                         <p class="mb-1 small">Estimado/a <strong>${nombre}</strong>, tu orden en <strong>${empresaActual.nombreComercial}</strong> se ha procesado exitosamente.</p>
                         <hr class="my-2">
                         <p class="mb-0 extra-small text-muted">Hemos enviado los detalles de seguimiento a: <strong>${correo}</strong>.</p>
                     </div>
                 `;
-                confirmationBox.scrollIntoView({ behavior: 'smooth' });
+                confirmationBox.scrollIntoView({ behavior: "smooth" });
             }
         });
     }
@@ -237,15 +338,9 @@ function cargarProductosTienda(contenedorId) {
     const contenedor = document.getElementById(contenedorId);
     if (!contenedor) return;
 
-    let productos = JSON.parse(localStorage.getItem('listaProductosAdmin')) || [
-        { nombre: "Plato Llano Artesanal", categoria: "Vajilla Unitaria", precio: "45.00", stock: 10, imagen: "assets/Catalogo/plato_artesanal.png" },
-        { nombre: "Juego Dúo Azul Cobalto", categoria: "Juegos", precio: "240.00", stock: 5, imagen: "assets/Catalogo/juego_vajilla.png" },
-        { nombre: "Juego de Vajilla Familiar", categoria: "Vajillas", precio: "380.00", stock: 6, imagen: "assets/Catalogo/vajilla_juego.png" }
-    ];
+    const productos = obtenerProductosCatalogo();
+    contenedor.innerHTML = "";
 
-    contenedor.innerHTML = '';
-
-    // Manejo de estado vacío
     if (productos.length === 0) {
         contenedor.innerHTML = `
             <div class="col-12 text-center py-5">
@@ -257,32 +352,35 @@ function cargarProductosTienda(contenedorId) {
     }
 
     productos.forEach((prod, index) => {
-        const col = document.createElement('div');
-        col.className = 'col-md-3 mb-4';
-        
+        const col = document.createElement("div");
+        col.className = "col-md-3 mb-4";
+
         const rutaImagen = obtenerImagenCatalogo(prod);
-        const precioNum = parseFloat(prod.precio || 0).toFixed(2);
-        const stockActual = prod.stock !== undefined ? parseInt(prod.stock) : 10;
+        const precioNum = parseFloat(prod.precio);
+        const precioTexto = Number.isFinite(precioNum) ? precioNum.toFixed(2) : "0.00";
+        const stockActual = prod.stock !== undefined ? parseInt(prod.stock, 10) : 10;
         const estaAgotado = stockActual <= 0;
+        const nombreSeguro = String(prod.nombre || "Pieza artesanal");
+        const categoriaSegura = String(prod.categoria || "Cerámica");
 
         col.innerHTML = `
             <div class="card border-0 shadow-sm h-100">
-                <img src="${rutaImagen}" class="card-img-top object-fit-cover" style="height: 180px;" alt="${prod.nombre}" onerror="this.onerror=null; this.src='assets/Catalogo/plato_artesanal.png';">
+                <img src="${rutaImagen}" class="card-img-top object-fit-cover" style="height: 180px;" alt="${nombreSeguro}" onerror="this.onerror=null; this.src='assets/Catalogo/plato_artesanal.png';">
                 <div class="card-body text-center p-3 d-flex flex-column justify-content-between">
                     <div>
-                        <h5 class="card-title fw-bold fs-6 mt-1">${prod.nombre}</h5>
-                        <p class="card-text text-muted small mb-1">${prod.categoria}</p>
-                        <span class="badge ${estaAgotado ? 'bg-danger' : 'bg-light text-dark'} mb-2">
-                            ${estaAgotado ? 'Agotado' : 'Stock: ' + stockActual}
+                        <h5 class="card-title fw-bold fs-6 mt-1">${nombreSeguro}</h5>
+                        <p class="card-text text-muted small mb-1">${categoriaSegura}</p>
+                        <span class="badge ${estaAgotado ? "bg-danger" : "bg-light text-dark"} mb-2">
+                            ${estaAgotado ? "Agotado" : "Stock: " + stockActual}
                         </span>
-                        <h6 class="fw-bold text-success mb-3">S/ ${precioNum}</h6>
+                        <h6 class="fw-bold text-success mb-3">S/ ${precioTexto}</h6>
                     </div>
                     <div>
-                        <a href="detalle.html" class="btn btn-outline-dark btn-sm w-100 mb-2">Ver detalle &rarr;</a>
-                        <button onclick="comprarProducto(${index})" 
-                                class="btn ${estaAgotado ? 'btn-secondary disabled' : 'btn-custom-orange text-white'} btn-sm w-100" 
-                                ${estaAgotado ? 'disabled' : ''}>
-                            ${estaAgotado ? 'Sin stock' : 'Comprar / Pedir'}
+                        <a href="detalle.html?prod=${encodeURIComponent(nombreSeguro)}" class="btn btn-outline-dark btn-sm w-100 mb-2">Ver detalle &rarr;</a>
+                        <button type="button" onclick="comprarProducto(${index})" 
+                                class="btn ${estaAgotado ? "btn-secondary disabled" : "btn-custom-orange text-white"} btn-sm w-100" 
+                                ${estaAgotado ? "disabled" : ""}>
+                            ${estaAgotado ? "Sin stock" : "Comprar / Pedir"}
                         </button>
                     </div>
                 </div>
@@ -292,37 +390,58 @@ function cargarProductosTienda(contenedorId) {
     });
 }
 
-// Procesa el pedido y descuenta 1 unidad del inventario del Admin
+// Procesa el pedido, agrega al carrito y descuenta 1 unidad del inventario del Admin
 function comprarProducto(indexProducto) {
-    let productos = JSON.parse(localStorage.getItem('listaProductosAdmin')) || [];
-    let pedidos = JSON.parse(localStorage.getItem('listaPedidosAdmin')) || [];
+    const productos = obtenerProductosCatalogo();
+    const pedidos = leerJSONSeguro("listaPedidosAdmin", []);
+    const listaPedidos = Array.isArray(pedidos) ? pedidos : [];
 
     if (!productos[indexProducto]) return;
 
-    let prod = productos[indexProducto];
-    let stockActual = prod.stock !== undefined ? parseInt(prod.stock) : 10;
+    const prod = productos[indexProducto];
+    const stockActual = prod.stock !== undefined ? parseInt(prod.stock, 10) : 10;
 
     if (stockActual <= 0) {
         alert("Lo sentimos, este producto se encuentra agotado.");
         return;
     }
 
-    // Descontar stock en el inventario del Admin
     productos[indexProducto].stock = stockActual - 1;
-    localStorage.setItem('listaProductosAdmin', JSON.stringify(productos));
+    localStorage.setItem("listaProductosAdmin", JSON.stringify(productos));
 
-    // Crear el nuevo pedido
+    const precioUnitario = parseFloat(prod.precio);
+    const precioValido = Number.isFinite(precioUnitario) ? precioUnitario : 0;
+
+    const carrito = obtenerPedidoActual();
+    const existente = carrito.find(item => item && item.nombre === prod.nombre && !item.personalizado);
+    if (existente) {
+        existente.cantidad = (parseInt(existente.cantidad, 10) || 1) + 1;
+    } else {
+        carrito.push({
+            id: `prod-${indexProducto}-${Date.now()}`,
+            categoria: prod.categoria || "Cerámica",
+            nombre: prod.nombre || "Pieza artesanal",
+            detalle: prod.categoria || "Cerámica utilitaria",
+            precio: precioValido,
+            cantidad: 1,
+            stockOk: true,
+            stockTexto: "En stock",
+            imagen: obtenerImagenCatalogo(prod),
+            personalizado: false
+        });
+    }
+    guardarPedidoActual(carrito);
+
     const nuevoPedido = {
         cliente: "Cliente Tienda Web",
         producto: prod.nombre,
-        precio: prod.precio,
-        fecha: new Date().toLocaleDateString(),
+        precio: precioValido.toFixed(2),
+        fecha: new Date().toLocaleDateString("es-PE"),
         estado: "Pendiente"
     };
 
-    pedidos.push(nuevoPedido);
-    localStorage.setItem('listaPedidosAdmin', JSON.stringify(pedidos));
+    listaPedidos.push(nuevoPedido);
+    localStorage.setItem("listaPedidosAdmin", JSON.stringify(listaPedidos));
 
-    alert(`¡Pedido de "${prod.nombre}" registrado con éxito! Se descontó 1 unidad del stock.`);
     window.location.href = "envio.html";
 }

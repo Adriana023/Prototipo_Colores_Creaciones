@@ -18,6 +18,7 @@
         .nav-link:hover, .nav-link.active { color: #0d233a !important; font-weight: bold; }
         .btn-custom-orange { background-color: #e06d29; color: white; }
         .btn-custom-orange:hover { background-color: #c85a1b; color: white; }
+        .pill-categoria.active-pill { background-color: #e06d29; color: #fff; border-color: #e06d29; }
     </style>
     <link rel="stylesheet" href="css/accesibilidad.css">
 </head>
@@ -36,10 +37,11 @@
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
-                <input type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
+                <input id="buscadorHeaderCatalogo" type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
             </div>
             <!-- Acciones -->
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoCatalogo">0</span>)</a>
                 <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
@@ -69,56 +71,93 @@
         <!-- Barra de Búsqueda de Productos y Filtros -->
         <div class="row g-2 my-3 align-items-center">
             <div class="col-md-8">
-                <input type="text" class="form-control" placeholder="🔍 Buscar por nombre o pieza...">
+                <input id="inputBuscarCatalogo" type="text" class="form-control" placeholder="🔍 Buscar por nombre o pieza...">
             </div>
             <div class="col-md-4">
-                <select class="form-select">
-                    <option selected>Ordenar por precio</option>
-                    <option value="1">Menor a Mayor</option>
-                    <option value="2">Mayor a Menor</option>
+                <select id="selectOrdenCatalogo" class="form-select">
+                    <option value="default" selected>Ordenar por precio</option>
+                    <option value="asc">Menor a Mayor</option>
+                    <option value="desc">Mayor a Menor</option>
                 </select>
             </div>
         </div>
 
         <!-- Categorías Rápidas -->
-        <div class="d-flex gap-2 mb-4 overflow-auto pb-2">
-            <button class="btn btn-custom-orange btn-sm px-3 rounded-pill">Platos llanos</button>
-            <button class="btn btn-outline-secondary btn-sm px-3 rounded-pill">Boles</button>
-            <button class="btn btn-outline-secondary btn-sm px-3 rounded-pill">Tazas</button>
-            <button class="btn btn-outline-secondary btn-sm px-3 rounded-pill">Fuentes</button>
-            <button class="btn btn-outline-secondary btn-sm px-3 rounded-pill">Accesorios</button>
+        <div id="barraCategoriasRapidas" class="d-flex gap-2 mb-4 overflow-auto pb-2">
+            <button type="button" class="btn btn-custom-orange btn-sm px-3 rounded-pill pill-categoria active-pill" data-categoria="todos">Todos</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="platos">Platos llanos</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="boles">Boles</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="tazas">Tazas</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="fuentes">Fuentes</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill pill-categoria" data-categoria="accesorios">Accesorios</button>
         </div>
+
+        <div id="avisoAccionCatalogo"></div>
 
         <div class="row g-4">
             <!-- Columna Izquierda: Filtros Secundarios -->
             <div class="col-md-3">
-                <div class="p-3 border rounded bg-light">
-                    <h6 class="fw-bold mb-3">Filtros</h6>
+                <div class="p-3 border rounded bg-light" id="panelFiltrosCatalogo">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Filtros</h6>
+                        <button type="button" id="btnLimpiarFiltros" class="btn btn-link btn-sm p-0 text-decoration-none">Limpiar</button>
+                    </div>
                     
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Por Tipo</label>
-                        <div class="form-check small"><input class="form-check-input" type="checkbox" checked> Platos llanos</div>
-                        <div class="form-check small"><input class="form-check-input" type="checkbox"> Platos hondos</div>
-                        <div class="form-check small"><input class="form-check-input" type="checkbox"> Tazas</div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-tipo" type="checkbox" id="tipoPlatos" value="plato">
+                            <label class="form-check-label" for="tipoPlatos">Platos llanos</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-tipo" type="checkbox" id="tipoHondos" value="hondo">
+                            <label class="form-check-label" for="tipoHondos">Platos hondos</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-tipo" type="checkbox" id="tipoTazas" value="taza">
+                            <label class="form-check-label" for="tipoTazas">Tazas</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-tipo" type="checkbox" id="tipoJuegos" value="juego">
+                            <label class="form-check-label" for="tipoJuegos">Juegos y piezas</label>
+                        </div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Esmalte</label>
-                        <div class="form-check small"><input class="form-check-input" type="checkbox"> Terracota</div>
-                        <div class="form-check small"><input class="form-check-input" type="checkbox"> Azul cobalto</div>
-                        <div class="form-check small"><input class="form-check-input" type="checkbox"> Blanco crema</div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-esmalte" type="checkbox" id="esmalteTerracota" value="terracota">
+                            <label class="form-check-label" for="esmalteTerracota">Terracota</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-esmalte" type="checkbox" id="esmalteCobalto" value="cobalto">
+                            <label class="form-check-label" for="esmalteCobalto">Azul cobalto</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-esmalte" type="checkbox" id="esmalteCrema" value="crema">
+                            <label class="form-check-label" for="esmalteCrema">Blanco crema</label>
+                        </div>
                     </div>
 
                     <div>
                         <label class="form-label small fw-bold">Disponibilidad</label>
-                        <div class="form-check small"><input class="form-check-input" type="checkbox" checked> En stock</div>
-                        <div class="form-check small"><input class="form-check-input" type="checkbox"> Bajo pedido</div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-stock" type="checkbox" id="stockDisponible" value="en-stock" checked>
+                            <label class="form-check-label" for="stockDisponible">En stock</label>
+                        </div>
+                        <div class="form-check small">
+                            <input class="form-check-input filtro-stock" type="checkbox" id="stockPedido" value="bajo-pedido">
+                            <label class="form-check-label" for="stockPedido">Bajo pedido</label>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Columna Derecha: Grilla de Productos Dinámica -->
             <div class="col-md-9">
+                <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+                    <span id="contadorResultadosCatalogo">Mostrando productos</span>
+                </div>
                 <div class="row g-3" id="gridProductosCatalogo">
                     <!-- Los productos sincronizados desde el admin se cargarán automáticamente aquí -->
                 </div>
@@ -173,16 +212,283 @@
     <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
 
-    <!-- Inicialización de productos y datos de empresa para el catálogo -->
+    <!-- Funcionalidad interactiva de filtros, búsqueda, orden y pedido en catálogo -->
     <script>
-        window.addEventListener("load", function () {
-            if (typeof aplicarDatosEmpresa === "function") {
-                aplicarDatosEmpresa();
+        (function () {
+            let categoriaActiva = "todos";
+            let tarjetasOriginales = [];
+
+            function extraerPrecio(card) {
+                const textoCard = card.innerText || "";
+                const match = textoCard.match(/S\/\s*([\d.,]+)/i);
+                if (!match) return 0;
+                const limpio = match[1].replace(/,/g, "");
+                const valor = parseFloat(limpio);
+                return Number.isNaN(valor) ? 0 : valor;
             }
-            if (typeof cargarProductosTienda === "function") {
-                cargarProductosTienda("gridProductosCatalogo");
+
+            function extraerStock(card) {
+                const textoCard = (card.innerText || "").toLowerCase();
+                const match = textoCard.match(/stock:\s*(\d+)/i);
+                if (match) {
+                    return parseInt(match[1], 10) > 0;
+                }
+                return !textoCard.includes("agotado") && !textoCard.includes("bajo pedido");
             }
-        });
+
+            function actualizarContadorPedido() {
+                const spanContador = document.getElementById("contadorPedidoCatalogo");
+                if (!spanContador) return;
+                try {
+                    const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    const totalUnidades = Array.isArray(pedido)
+                        ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
+                        : 0;
+                    spanContador.textContent = String(totalUnidades);
+                } catch (e) {
+                    spanContador.textContent = "0";
+                }
+            }
+
+            function agregarProductoAlPedido(card) {
+                const titulo = (card.querySelector(".card-title, h5, h6")?.textContent || "Pieza artesanal").trim();
+                const precio = extraerPrecio(card);
+                const imgSrc = card.querySelector("img")?.getAttribute("src") || "";
+
+                let pedido = [];
+                try {
+                    pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    if (!Array.isArray(pedido)) pedido = [];
+                } catch (e) {
+                    pedido = [];
+                }
+
+                const existente = pedido.find((item) => item.nombre === titulo);
+                if (existente) {
+                    existente.cantidad = (parseInt(existente.cantidad, 10) || 1) + 1;
+                } else {
+                    pedido.push({
+                        nombre: titulo,
+                        precio: precio,
+                        cantidad: 1,
+                        imagen: imgSrc
+                    });
+                }
+
+                localStorage.setItem("pedido_colores_creaciones", JSON.stringify(pedido));
+                actualizarContadorPedido();
+
+                const aviso = document.getElementById("avisoAccionCatalogo");
+                if (aviso) {
+                    aviso.innerHTML = `
+                        <div class="alert alert-success alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
+                            Se añadió <strong>${titulo}</strong> al pedido. <a href="resumen.html" class="alert-link">Ver resumen</a>.
+                            <button type="button" class="btn-close btn-sm p-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+                    `;
+                }
+            }
+
+            function prepararAccionesTarjetas() {
+                const grid = document.getElementById("gridProductosCatalogo");
+                if (!grid) return;
+
+                grid.querySelectorAll(".card").forEach((card) => {
+                    if (card.dataset.accionesListas === "1") return;
+                    card.dataset.accionesListas = "1";
+
+                    const enlacesBotones = Array.from(card.querySelectorAll("a, button"));
+                    enlacesBotones.forEach((el) => {
+                        const txt = (el.textContent || "").toLowerCase();
+                        if (txt.includes("comprar") || txt.includes("pedir") || txt.includes("añadir")) {
+                            el.addEventListener("click", function (ev) {
+                                if (el.tagName === "A") {
+                                    ev.preventDefault();
+                                }
+                                agregarProductoAlPedido(card);
+                            });
+                        } else if (txt.includes("detalle") || txt.includes("ver producto")) {
+                            el.addEventListener("click", function () {
+                                const titulo = (card.querySelector(".card-title, h5, h6")?.textContent || "Pieza artesanal").trim();
+                                const precio = extraerPrecio(card);
+                                const imgSrc = card.querySelector("img")?.getAttribute("src") || "";
+                                localStorage.setItem("producto_seleccionado_detalle", JSON.stringify({
+                                    nombre: titulo,
+                                    precio: precio,
+                                    imagen: imgSrc
+                                }));
+                            });
+                        }
+                    });
+                });
+            }
+
+            function aplicarFiltrosYOrden() {
+                const grid = document.getElementById("gridProductosCatalogo");
+                if (!grid) return;
+
+                if (tarjetasOriginales.length === 0) {
+                    tarjetasOriginales = Array.from(grid.children).map((col) => ({
+                        col: col,
+                        card: col.querySelector(".card") || col,
+                        texto: (col.innerText || "").toLowerCase(),
+                        precio: extraerPrecio(col),
+                        enStock: extraerStock(col)
+                    }));
+                }
+
+                const textoBusqueda = (
+                    document.getElementById("inputBuscarCatalogo")?.value ||
+                    document.getElementById("buscadorHeaderCatalogo")?.value ||
+                    ""
+                ).trim().toLowerCase();
+
+                const orden = document.getElementById("selectOrdenCatalogo")?.value || "default";
+
+                const tiposMarcados = Array.from(document.querySelectorAll(".filtro-tipo:checked")).map((cb) => cb.value.toLowerCase());
+                const esmaltesMarcados = Array.from(document.querySelectorAll(".filtro-esmalte:checked")).map((cb) => cb.value.toLowerCase());
+                const stocksMarcados = Array.from(document.querySelectorAll(".filtro-stock:checked")).map((cb) => cb.value);
+
+                const filtrados = tarjetasOriginales.filter((item) => {
+                    if (textoBusqueda && !item.texto.includes(textoBusqueda)) {
+                        return false;
+                    }
+
+                    if (categoriaActiva && categoriaActiva !== "todos") {
+                        const mapaCategoria = {
+                            platos: ["plato", "vajilla"],
+                            boles: ["bol", "tazón", "tazon", "hondo"],
+                            tazas: ["taza", "jarra", "tetera"],
+                            fuentes: ["fuente", "bandeja", "juego"],
+                            accesorios: ["azucarera", "accesorio", "pieza", "juego"]
+                        };
+                        const palabras = mapaCategoria[categoriaActiva] || [categoriaActiva];
+                        const coincideCat = palabras.some((p) => item.texto.includes(p));
+                        if (!coincideCat) return false;
+                    }
+
+                    if (tiposMarcados.length > 0) {
+                        const coincideTipo = tiposMarcados.some((t) => item.texto.includes(t));
+                        if (!coincideTipo) return false;
+                    }
+
+                    if (esmaltesMarcados.length > 0) {
+                        const coincideEsmalte = esmaltesMarcados.some((e) => item.texto.includes(e));
+                        if (!coincideEsmalte) return false;
+                    }
+
+                    if (stocksMarcados.length > 0) {
+                        const cumpleStock = stocksMarcados.some((st) => {
+                            if (st === "en-stock") return item.enStock;
+                            if (st === "bajo-pedido") return !item.enStock;
+                            return true;
+                        });
+                        if (!cumpleStock) return false;
+                    }
+
+                    return true;
+                });
+
+                if (orden === "asc") {
+                    filtrados.sort((a, b) => a.precio - b.precio);
+                } else if (orden === "desc") {
+                    filtrados.sort((a, b) => b.precio - a.precio);
+                }
+
+                grid.innerHTML = "";
+                if (filtrados.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-12">
+                            <div class="alert alert-light border text-center py-4">
+                                <p class="mb-2 fw-semibold text-dark">No se encontraron piezas con los filtros seleccionados.</p>
+                                <button type="button" id="btnResetVacio" class="btn btn-sm btn-custom-orange">Restablecer filtros</button>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById("btnResetVacio")?.addEventListener("click", limpiarTodo);
+                } else {
+                    filtrados.forEach((item) => grid.appendChild(item.col));
+                }
+
+                const contadorRes = document.getElementById("contadorResultadosCatalogo");
+                if (contadorRes) {
+                    contadorRes.textContent = `Mostrando ${filtrados.length} ${filtrados.length === 1 ? "pieza" : "piezas"}`;
+                }
+            }
+
+            function limpiarTodo() {
+                categoriaActiva = "todos";
+                document.querySelectorAll(".pill-categoria").forEach((btn) => {
+                    const esTodos = btn.dataset.categoria === "todos";
+                    btn.classList.toggle("active-pill", esTodos);
+                    btn.classList.toggle("btn-custom-orange", esTodos);
+                    btn.classList.toggle("btn-outline-secondary", !esTodos);
+                });
+
+                const inpCat = document.getElementById("inputBuscarCatalogo");
+                const inpHdr = document.getElementById("buscadorHeaderCatalogo");
+                const selOrd = document.getElementById("selectOrdenCatalogo");
+                if (inpCat) inpCat.value = "";
+                if (inpHdr) inpHdr.value = "";
+                if (selOrd) selOrd.value = "default";
+
+                document.querySelectorAll(".filtro-tipo, .filtro-esmalte").forEach((cb) => {
+                    cb.checked = false;
+                });
+                const cbStock = document.getElementById("stockDisponible");
+                const cbPedido = document.getElementById("stockPedido");
+                if (cbStock) cbStock.checked = true;
+                if (cbPedido) cbPedido.checked = false;
+
+                aplicarFiltrosYOrden();
+            }
+
+            window.addEventListener("load", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+                if (typeof cargarProductosTienda === "function") {
+                    cargarProductosTienda("gridProductosCatalogo");
+                }
+
+                actualizarContadorPedido();
+                prepararAccionesTarjetas();
+                aplicarFiltrosYOrden();
+
+                document.getElementById("inputBuscarCatalogo")?.addEventListener("input", function (e) {
+                    const hdr = document.getElementById("buscadorHeaderCatalogo");
+                    if (hdr && hdr.value !== e.target.value) hdr.value = e.target.value;
+                    aplicarFiltrosYOrden();
+                });
+
+                document.getElementById("buscadorHeaderCatalogo")?.addEventListener("input", function (e) {
+                    const cat = document.getElementById("inputBuscarCatalogo");
+                    if (cat && cat.value !== e.target.value) cat.value = e.target.value;
+                    aplicarFiltrosYOrden();
+                });
+
+                document.getElementById("selectOrdenCatalogo")?.addEventListener("change", aplicarFiltrosYOrden);
+
+                document.querySelectorAll(".pill-categoria").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        categoriaActiva = btn.dataset.categoria || "todos";
+                        document.querySelectorAll(".pill-categoria").forEach((b) => {
+                            const activa = b === btn;
+                            b.classList.toggle("active-pill", activa);
+                            b.classList.toggle("btn-custom-orange", activa);
+                            b.classList.toggle("btn-outline-secondary", !activa);
+                        });
+                        aplicarFiltrosYOrden();
+                    });
+                });
+
+                document.querySelectorAll("#panelFiltrosCatalogo input[type='checkbox']").forEach((cb) => {
+                    cb.addEventListener("change", aplicarFiltrosYOrden);
+                });
+
+                document.getElementById("btnLimpiarFiltros")?.addEventListener("click", limpiarTodo);
+            });
+        })();
     </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>

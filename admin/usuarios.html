@@ -19,7 +19,7 @@
                 <!-- Identidad Corporativa -->
                 <div class="text-center py-3 border-bottom border-secondary mb-3">
                     <div class="logo-chaskas" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></div>
-                    <h6 class="text-warning fw-bold mb-0">Vajillas y Chaskas</h6>
+                    <h6 class="text-warning fw-bold mb-0" data-empresa="nombre">Vajillas y Chaskas</h6>
                     <small class="text-light opacity-75">Panel Administrativo</small>
                 </div>
 
@@ -29,36 +29,61 @@
                     <li class="nav-item"><a href="productos.html" class="nav-link text-white">🫕 Productos</a></li>
                     <li class="nav-item"><a href="usuarios.html" class="nav-link text-white active bg-secondary rounded" id="menuUsuarios">👥 Usuarios</a></li>
                     <li class="nav-item mt-4">
-                        <button onclick="cerrarSesion()" class="btn btn-outline-danger btn-sm w-100">🚪 Cerrar Sesión</button>
+                        <button type="button" id="btnCerrarSesionSide" class="btn btn-outline-danger btn-sm w-100">🚪 Cerrar Sesión</button>
                     </li>
                 </ul>
             </nav>
 
             <!-- Contenido Principal -->
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
-                <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
-                    <h1 class="h2">Control de Usuarios y Roles</h1>
+                <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom flex-wrap gap-2">
+                    <h1 class="h2 mb-0">Control de Usuarios y Roles</h1>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalRegistrarUsuario">+ Registrar Usuario</button>
-                        <button onclick="cerrarSesion()" class="btn btn-danger btn-sm">Salir</button>
+                        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalRegistrarUsuario">+ Registrar Usuario</button>
+                        <button type="button" id="btnCerrarSesionTop" class="btn btn-danger btn-sm">Salir</button>
+                    </div>
+                </div>
+
+                <div id="avisoUsuariosAdmin" class="mb-3"></div>
+
+                <!-- Búsqueda y Filtro -->
+                <div class="card border-0 shadow-sm p-3 mb-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <input type="text" id="buscarUsuario" class="form-control form-control-sm" placeholder="Buscar por nombre o correo...">
+                        </div>
+                        <div class="col-md-4">
+                            <select id="filtroRolUsuario" class="form-select form-select-sm">
+                                <option value="TODOS" selected>Todos los roles</option>
+                                <option value="Administrador">Administrador</option>
+                                <option value="Vendedor">Vendedor</option>
+                                <option value="Almacén">Almacén</option>
+                                <option value="Editor">Editor</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <span class="text-muted small fw-semibold" id="contadorUsuariosAdmin">0 usuarios</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Tabla de Usuarios -->
                 <div class="card border-0 shadow-sm p-3">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Correo</th>
-                                <th>Rol Asignado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaUsuarios">
-                            <!-- Los usuarios se cargarán aquí automáticamente -->
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Correo</th>
+                                    <th>Rol Asignado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaUsuarios">
+                                <!-- Los usuarios se cargarán aquí automáticamente -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </main>
         </div>
@@ -73,19 +98,20 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="formNuevoUsuario">
+                    <form id="formNuevoUsuario" novalidate>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Nombre Completo</label>
+                            <label for="nombreUsuario" class="form-label small fw-bold">Nombre Completo</label>
                             <input type="text" id="nombreUsuario" class="form-control" placeholder="Ej. Ana Torres" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Correo Electrónico</label>
+                            <label for="correoUsuario" class="form-label small fw-bold">Correo Electrónico</label>
                             <input type="email" id="correoUsuario" class="form-control" placeholder="ana@vajillas.com" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Rol Asignado</label>
+                            <label for="rolUsuario" class="form-label small fw-bold">Rol Asignado</label>
                             <select id="rolUsuario" class="form-select">
                                 <option value="Administrador">Administrador</option>
+                                <option value="Almacén">Almacén</option>
                                 <option value="Editor">Editor</option>
                                 <option value="Vendedor" selected>Vendedor</option>
                             </select>
@@ -97,86 +123,246 @@
         </div>
     </div>
 
-    <!-- Script para Guardar y Cargar desde localStorage -->
+    <!-- Script principal de la tienda (contiene datos y funciones de empresa) -->
+    <script src="../js/main.js"></script>
+
+    <!-- Script para Guardar, Editar Roles y Cargar desde localStorage -->
     <script>
-        // Función para cerrar sesión de forma segura
-        function cerrarSesion() {
-            localStorage.removeItem('adminLogueado');
-            localStorage.removeItem('usuarioActivo');
-            window.location.href = 'login.html';
-        }
-
-        // Usuarios iniciales por defecto si no hay nada guardado
-        const usuariosIniciales = [
-            { nombre: "Administrador Principal", correo: "admin@vajillas.com", rol: "Administrador" },
-            { nombre: "Editor de Contenido", correo: "editor@vajillas.com", rol: "Editor" }
-        ];
-
-        // Función para renderizar la tabla
-        function cargarUsuarios() {
-            let listaUsuarios = JSON.parse(localStorage.getItem('listaUsuariosAdmin'));
-            
-            if (!listaUsuarios) {
-                listaUsuarios = usuariosIniciales;
-                localStorage.setItem('listaUsuariosAdmin', JSON.stringify(listaUsuarios));
+        (function () {
+            function cerrarSesion() {
+                localStorage.removeItem("adminLogueado");
+                localStorage.removeItem("usuarioActivo");
+                window.location.href = "login.html";
             }
 
-            const tabla = document.getElementById('tablaUsuarios');
-            tabla.innerHTML = '';
+            window.cerrarSesion = cerrarSesion;
 
-            listaUsuarios.forEach((user, index) => {
-                let badgeClass = 'bg-secondary';
-                if (user.rol === 'Administrador') badgeClass = 'bg-danger';
-                else if (user.rol === 'Editor') badgeClass = 'bg-warning text-dark';
-                else if (user.rol === 'Vendedor') badgeClass = 'bg-primary';
+            const usuariosIniciales = [
+                { nombre: "Administrador Principal", correo: "admin@vajillas.com", rol: "Administrador", estado: "Activo" },
+                { nombre: "Editor de Contenido", correo: "editor@vajillas.com", rol: "Editor", estado: "Activo" }
+            ];
 
-                const fila = document.createElement('tr');
-                fila.innerHTML = `
-                    <td>${user.nombre}</td>
-                    <td>${user.correo}</td>
-                    <td><span class="badge ${badgeClass}">${user.rol}</span></td>
-                    <td><button class="btn btn-sm btn-outline-danger" onclick="eliminarUsuario(${index})">Eliminar</button></td>
+            function mostrarAviso(mensaje, tipo) {
+                const box = document.getElementById("avisoUsuariosAdmin");
+                if (!box) return;
+                box.innerHTML = `
+                    <div class="alert alert-${tipo} alert-dismissible fade show py-2 px-3 small mb-0" role="alert">
+                        ${mensaje}
+                        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
                 `;
-                tabla.appendChild(fila);
-            });
-        }
-
-        // Registrar nuevo usuario y guardar cambios
-        document.getElementById('formNuevoUsuario').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const nuevoUser = {
-                nombre: document.getElementById('nombreUsuario').value,
-                correo: document.getElementById('correoUsuario').value,
-                rol: document.getElementById('rolUsuario').value
-            };
-
-            let listaUsuarios = JSON.parse(localStorage.getItem('listaUsuariosAdmin')) || usuariosIniciales;
-            listaUsuarios.push(nuevoUser);
-            localStorage.setItem('listaUsuariosAdmin', JSON.stringify(listaUsuarios));
-
-            cargarUsuarios();
-
-            document.getElementById('formNuevoUsuario').reset();
-            const modalElement = document.getElementById('modalRegistrarUsuario');
-            const modal = bootstrap.Modal.getInstance(modalElement);
-            modal.hide();
-
-            alert('¡Usuario guardado y registrado con éxito!');
-        });
-
-        // Función para eliminar usuario de la lista guardada
-        function eliminarUsuario(index) {
-            let listaUsuarios = JSON.parse(localStorage.getItem('listaUsuariosAdmin'));
-            if (confirm(`¿Estás seguro de eliminar a ${listaUsuarios[index].nombre}?`)) {
-                listaUsuarios.splice(index, 1);
-                localStorage.setItem('listaUsuariosAdmin', JSON.stringify(listaUsuarios));
-                cargarUsuarios();
             }
-        }
 
-        // Cargar los usuarios al abrir la página
-        window.onload = cargarUsuarios;
+            function obtenerListaUsuarios() {
+                let listaUsuarios;
+                try {
+                    listaUsuarios = JSON.parse(localStorage.getItem("listaUsuariosAdmin") || "null");
+                } catch (e) {
+                    listaUsuarios = null;
+                }
+
+                if (!Array.isArray(listaUsuarios)) {
+                    listaUsuarios = usuariosIniciales.map((u) => ({ ...u }));
+                    localStorage.setItem("listaUsuariosAdmin", JSON.stringify(listaUsuarios));
+                }
+                return listaUsuarios;
+            }
+
+            function guardarListaUsuarios(lista) {
+                localStorage.setItem("listaUsuariosAdmin", JSON.stringify(lista));
+            }
+
+            function badgeRol(rol) {
+                if (rol === "Administrador") return "bg-danger";
+                if (rol === "Editor") return "bg-warning text-dark";
+                if (rol === "Vendedor") return "bg-primary";
+                if (rol === "Almacén") return "bg-info text-dark";
+                return "bg-secondary";
+            }
+
+            function cargarUsuarios() {
+                const listaUsuarios = obtenerListaUsuarios();
+                const textoFiltro = (document.getElementById("buscarUsuario")?.value || "").trim().toLowerCase();
+                const rolFiltro = document.getElementById("filtroRolUsuario")?.value || "TODOS";
+
+                const tabla = document.getElementById("tablaUsuarios");
+                const contador = document.getElementById("contadorUsuariosAdmin");
+                if (!tabla) return;
+
+                tabla.innerHTML = "";
+                let visibles = 0;
+
+                listaUsuarios.forEach((user, index) => {
+                    const nombreStr = String(user.nombre || "");
+                    const correoStr = String(user.correo || "");
+                    const rolStr = String(user.rol || "Vendedor");
+
+                    const coincideTexto = !textoFiltro ||
+                        nombreStr.toLowerCase().includes(textoFiltro) ||
+                        correoStr.toLowerCase().includes(textoFiltro);
+                    const coincideRol = rolFiltro === "TODOS" || rolStr === rolFiltro;
+
+                    if (!coincideTexto || !coincideRol) return;
+                    visibles += 1;
+
+                    const fila = document.createElement("tr");
+                    fila.innerHTML = `
+                        <td class="fw-semibold">${nombreStr}</td>
+                        <td>${correoStr}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge ${badgeRol(rolStr)}">${rolStr}</span>
+                                <select class="form-select form-select-sm w-auto select-rol-usuario" data-index="${index}" aria-label="Cambiar rol de ${nombreStr}">
+                                    <option value="Administrador" ${rolStr === "Administrador" ? "selected" : ""}>Administrador</option>
+                                    <option value="Vendedor" ${rolStr === "Vendedor" ? "selected" : ""}>Vendedor</option>
+                                    <option value="Almacén" ${rolStr === "Almacén" ? "selected" : ""}>Almacén</option>
+                                    <option value="Editor" ${rolStr === "Editor" ? "selected" : ""}>Editor</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-usuario" data-index="${index}">Eliminar</button>
+                        </td>
+                    `;
+                    tabla.appendChild(fila);
+                });
+
+                if (visibles === 0) {
+                    tabla.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No hay usuarios que coincidan con el filtro seleccionado.</td>
+                        </tr>
+                    `;
+                }
+
+                if (contador) {
+                    contador.textContent = `${visibles} ${visibles === 1 ? "usuario" : "usuarios"}`;
+                }
+            }
+
+            function eliminarUsuario(index) {
+                const listaUsuarios = obtenerListaUsuarios();
+                const objetivo = listaUsuarios[index];
+                if (!objetivo) return;
+
+                let usuarioActivo = null;
+                try {
+                    usuarioActivo = JSON.parse(localStorage.getItem("usuarioActivo") || "null");
+                } catch (e) {
+                    usuarioActivo = null;
+                }
+
+                if (usuarioActivo && usuarioActivo.correo && String(usuarioActivo.correo).toLowerCase() === String(objetivo.correo || "").toLowerCase()) {
+                    mostrarAviso("No puedes eliminar el usuario que tiene la sesión activa.", "warning");
+                    return;
+                }
+
+                const totalAdmins = listaUsuarios.filter((u) => u.rol === "Administrador").length;
+                if (objetivo.rol === "Administrador" && totalAdmins <= 1) {
+                    mostrarAviso("Debe quedar al menos un usuario con rol Administrador.", "warning");
+                    return;
+                }
+
+                if (confirm(`¿Estás seguro de eliminar a ${objetivo.nombre}?`)) {
+                    const nombreEliminado = objetivo.nombre;
+                    listaUsuarios.splice(index, 1);
+                    guardarListaUsuarios(listaUsuarios);
+                    cargarUsuarios();
+                    mostrarAviso(`Usuario <strong>${nombreEliminado}</strong> eliminado.`, "secondary");
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                document.getElementById("btnCerrarSesionSide")?.addEventListener("click", cerrarSesion);
+                document.getElementById("btnCerrarSesionTop")?.addEventListener("click", cerrarSesion);
+                document.getElementById("buscarUsuario")?.addEventListener("input", cargarUsuarios);
+                document.getElementById("filtroRolUsuario")?.addEventListener("change", cargarUsuarios);
+
+                document.getElementById("formNuevoUsuario")?.addEventListener("submit", function (e) {
+                    e.preventDefault();
+
+                    const nombre = (document.getElementById("nombreUsuario")?.value || "").trim();
+                    const correo = (document.getElementById("correoUsuario")?.value || "").trim().toLowerCase();
+                    const rol = document.getElementById("rolUsuario")?.value || "Vendedor";
+
+                    if (!nombre || !correo) {
+                        mostrarAviso("Completa el nombre completo y el correo electrónico.", "danger");
+                        return;
+                    }
+
+                    const listaUsuarios = obtenerListaUsuarios();
+                    const duplicado = listaUsuarios.some((u) => String(u.correo || "").toLowerCase() === correo);
+                    if (duplicado) {
+                        mostrarAviso("Ya existe un usuario registrado con ese correo electrónico.", "warning");
+                        return;
+                    }
+
+                    listaUsuarios.push({
+                        nombre,
+                        correo,
+                        rol,
+                        estado: "Activo"
+                    });
+                    guardarListaUsuarios(listaUsuarios);
+                    cargarUsuarios();
+
+                    document.getElementById("formNuevoUsuario").reset();
+                    const modalElement = document.getElementById("modalRegistrarUsuario");
+                    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+                    modal.hide();
+
+                    mostrarAviso(`¡Usuario <strong>${nombre}</strong> guardado y registrado con éxito!`, "success");
+                });
+
+                document.getElementById("tablaUsuarios")?.addEventListener("change", function (e) {
+                    const select = e.target.closest(".select-rol-usuario");
+                    if (!select) return;
+                    const idx = parseInt(select.dataset.index || "-1", 10);
+                    const listaUsuarios = obtenerListaUsuarios();
+                    if (idx < 0 || !listaUsuarios[idx]) return;
+
+                    const nuevoRol = select.value;
+                    const anteriorRol = listaUsuarios[idx].rol;
+
+                    if (anteriorRol === "Administrador" && nuevoRol !== "Administrador") {
+                        const totalAdmins = listaUsuarios.filter((u) => u.rol === "Administrador").length;
+                        if (totalAdmins <= 1) {
+                            mostrarAviso("Debe quedar al menos un usuario con rol Administrador.", "warning");
+                            cargarUsuarios();
+                            return;
+                        }
+                    }
+
+                    listaUsuarios[idx].rol = nuevoRol;
+                    guardarListaUsuarios(listaUsuarios);
+
+                    try {
+                        const activo = JSON.parse(localStorage.getItem("usuarioActivo") || "null");
+                        if (activo && activo.correo && String(activo.correo).toLowerCase() === String(listaUsuarios[idx].correo || "").toLowerCase()) {
+                            activo.rol = nuevoRol;
+                            localStorage.setItem("usuarioActivo", JSON.stringify(activo));
+                        }
+                    } catch (err) {
+                        // Ignora si no hay usuario activo
+                    }
+
+                    cargarUsuarios();
+                    mostrarAviso(`Rol de <strong>${listaUsuarios[idx].nombre}</strong> actualizado a <strong>${nuevoRol}</strong>.`, "success");
+                });
+
+                document.getElementById("tablaUsuarios")?.addEventListener("click", function (e) {
+                    const btn = e.target.closest(".btn-eliminar-usuario");
+                    if (!btn) return;
+                    eliminarUsuario(parseInt(btn.dataset.index || "-1", 10));
+                });
+
+                cargarUsuarios();
+            });
+        })();
     </script>
 
     <!-- Bootstrap 5 JS Bundle -->

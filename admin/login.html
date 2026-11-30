@@ -57,6 +57,8 @@
             <p class="text-muted small mb-0"><span data-empresa="nombre">Colores y Creaciones</span> - Acceso por Roles</p>
         </div>
 
+        <div id="avisoAuth" class="mb-3"></div>
+
         <!-- Pestañas Ingresar / Registrarse -->
         <ul class="nav nav-tabs nav-fill mb-4" id="authTabs" role="tablist">
             <li class="nav-item" role="presentation">
@@ -75,7 +77,7 @@
         <div class="tab-content" id="authTabsContent">
             <!-- Formulario Ingresar -->
             <div class="tab-pane fade show active" id="panel-ingresar" role="tabpanel">
-                <form id="formLogin">
+                <form id="formLogin" novalidate>
                     <div class="mb-3">
                         <label for="correoLogin" class="form-label fw-semibold">Correo electrónico</label>
                         <input type="email" class="form-control" id="correoLogin" placeholder="admin@empresa.com" value="admin@empresa.com" required>
@@ -83,7 +85,7 @@
 
                     <div class="mb-3">
                         <label for="passwordLogin" class="form-label fw-semibold">Contraseña</label>
-                        <input type="password" class="form-control" id="passwordLogin" placeholder="••••••••" value="12345678" required>
+                        <input type="password" class="form-control" id="passwordLogin" placeholder="Mínimo 8 caracteres" minlength="8" value="12345678" required>
                     </div>
 
                     <div class="mb-4">
@@ -103,7 +105,7 @@
 
             <!-- Formulario Registrarse -->
             <div class="tab-pane fade" id="panel-registrarse" role="tabpanel">
-                <form id="formRegistro">
+                <form id="formRegistro" novalidate>
                     <div class="mb-3">
                         <label for="nombreRegistro" class="form-label fw-semibold">Nombre completo</label>
                         <input type="text" class="form-control" id="nombreRegistro" placeholder="Ej. María López" required>
@@ -116,7 +118,7 @@
 
                     <div class="mb-3">
                         <label for="passwordRegistro" class="form-label fw-semibold">Contraseña</label>
-                        <input type="password" class="form-control" id="passwordRegistro" placeholder="Mínimo 6 caracteres" minlength="6" required>
+                        <input type="password" class="form-control" id="passwordRegistro" placeholder="Mínimo 8 caracteres" minlength="8" required>
                     </div>
 
                     <div class="mb-4">
@@ -151,51 +153,132 @@
 
     <!-- Lógica de autenticación con localStorage -->
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof aplicarDatosEmpresa === "function") {
-                aplicarDatosEmpresa();
+        (function () {
+            function mostrarAviso(mensaje, tipo) {
+                const box = document.getElementById("avisoAuth");
+                if (!box) return;
+                box.innerHTML = `
+                    <div class="alert alert-${tipo} py-2 px-3 small mb-0" role="alert">
+                        ${mensaje}
+                    </div>
+                `;
             }
-        });
 
-        document.getElementById('formLogin').addEventListener('submit', function (e) {
-            e.preventDefault();
-            const correo = document.getElementById('correoLogin').value.trim();
-            const rol = document.getElementById('rolLogin').value;
+            function obtenerUsuariosRegistrados() {
+                try {
+                    const lista = JSON.parse(localStorage.getItem("listaUsuariosAdmin") || "[]");
+                    return Array.isArray(lista) ? lista : [];
+                } catch (e) {
+                    return [];
+                }
+            }
 
-            const usuario = {
-                correo: correo,
-                rol: rol,
-                fechaIngreso: new Date().toLocaleString()
-            };
+            document.addEventListener("DOMContentLoaded", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
 
-            localStorage.setItem('adminLogueado', 'true');
-            localStorage.setItem('usuarioActivo', JSON.stringify(usuario));
-            window.location.href = 'dashboard.html';
-        });
+                const logueado = localStorage.getItem("adminLogueado") === "true";
+                let activo = null;
+                try {
+                    activo = JSON.parse(localStorage.getItem("usuarioActivo") || "null");
+                } catch (e) {
+                    activo = null;
+                }
 
-        document.getElementById('formRegistro').addEventListener('submit', function (e) {
-            e.preventDefault();
-            const nombre = document.getElementById('nombreRegistro').value.trim();
-            const correo = document.getElementById('correoRegistro').value.trim();
-            const rol = document.getElementById('rolRegistro').value;
-
-            let usuarios = JSON.parse(localStorage.getItem('listaUsuariosAdmin')) || [];
-            usuarios.push({
-                nombre: nombre,
-                correo: correo,
-                rol: rol,
-                estado: 'Activo'
+                if (logueado && activo && activo.correo) {
+                    const box = document.getElementById("avisoAuth");
+                    if (box) {
+                        box.innerHTML = `
+                            <div class="alert alert-info py-2 px-3 small mb-0 d-flex justify-content-between align-items-center gap-2">
+                                <span>Sesión activa: <strong>${activo.correo}</strong> (${activo.rol || "Administrador"})</span>
+                                <div class="d-flex gap-1">
+                                    <a href="dashboard.html" class="btn btn-sm btn-dark py-0 px-2">Panel</a>
+                                    <button type="button" id="btnCerrarSesionLogin" class="btn btn-sm btn-outline-dark py-0 px-2">Salir</button>
+                                </div>
+                            </div>
+                        `;
+                        document.getElementById("btnCerrarSesionLogin")?.addEventListener("click", function () {
+                            localStorage.removeItem("adminLogueado");
+                            localStorage.removeItem("usuarioActivo");
+                            box.innerHTML = "";
+                            mostrarAviso("Sesión cerrada correctamente.", "secondary");
+                        });
+                    }
+                }
             });
-            localStorage.setItem('listaUsuariosAdmin', JSON.stringify(usuarios));
 
-            alert('Cuenta registrada correctamente. Ahora puedes iniciar sesión.');
-            document.getElementById('correoLogin').value = correo;
-            document.getElementById('rolLogin').value = rol;
-            document.getElementById('formRegistro').reset();
+            document.getElementById("formLogin")?.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const correo = (document.getElementById("correoLogin")?.value || "").trim().toLowerCase();
+                const password = document.getElementById("passwordLogin")?.value || "";
+                const rolSeleccionado = document.getElementById("rolLogin")?.value || "Administrador";
 
-            const tabIngresar = new bootstrap.Tab(document.getElementById('ingresar-tab'));
-            tabIngresar.show();
-        });
+                if (!correo || !password) {
+                    mostrarAviso("Por favor, ingresa tu correo electrónico y contraseña.", "danger");
+                    return;
+                }
+
+                if (password.length < 8) {
+                    mostrarAviso("La contraseña debe tener al menos 8 caracteres.", "danger");
+                    return;
+                }
+
+                const usuarios = obtenerUsuariosRegistrados();
+                const encontrado = usuarios.find((u) => String(u.correo || "").toLowerCase() === correo);
+                const rolFinal = encontrado && encontrado.rol ? encontrado.rol : rolSeleccionado;
+                const nombreFinal = encontrado && encontrado.nombre ? encontrado.nombre : correo.split("@")[0];
+
+                const usuario = {
+                    nombre: nombreFinal,
+                    correo: correo,
+                    rol: rolFinal,
+                    fechaIngreso: new Date().toLocaleString("es-PE")
+                };
+
+                localStorage.setItem("adminLogueado", "true");
+                localStorage.setItem("usuarioActivo", JSON.stringify(usuario));
+                window.location.href = "dashboard.html";
+            });
+
+            document.getElementById("formRegistro")?.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const nombre = (document.getElementById("nombreRegistro")?.value || "").trim();
+                const correo = (document.getElementById("correoRegistro")?.value || "").trim().toLowerCase();
+                const password = document.getElementById("passwordRegistro")?.value || "";
+                const rol = document.getElementById("rolRegistro")?.value || "Vendedor";
+
+                if (!nombre || !correo || password.length < 8) {
+                    mostrarAviso("Completa tu nombre, un correo válido y una contraseña de al menos 8 caracteres.", "danger");
+                    return;
+                }
+
+                const usuarios = obtenerUsuariosRegistrados();
+                const yaExiste = usuarios.some((u) => String(u.correo || "").toLowerCase() === correo);
+                if (yaExiste) {
+                    mostrarAviso("Ese correo ya está registrado. Puedes iniciar sesión en la pestaña Ingresar.", "warning");
+                    return;
+                }
+
+                usuarios.push({
+                    nombre: nombre,
+                    correo: correo,
+                    rol: rol,
+                    estado: "Activo",
+                    fechaRegistro: new Date().toLocaleString("es-PE")
+                });
+                localStorage.setItem("listaUsuariosAdmin", JSON.stringify(usuarios));
+
+                document.getElementById("correoLogin").value = correo;
+                document.getElementById("rolLogin").value = rol;
+                document.getElementById("formRegistro").reset();
+
+                const tabIngresar = new bootstrap.Tab(document.getElementById("ingresar-tab"));
+                tabIngresar.show();
+
+                mostrarAviso(`Cuenta registrada para <strong>${nombre}</strong> (${rol}). Ya puedes iniciar sesión.`, "success");
+            });
+        })();
     </script>
     <script src="../js/accesibilidad-compartida.js"></script>
 </body>

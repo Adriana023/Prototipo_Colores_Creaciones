@@ -19,7 +19,7 @@
                 <!-- Identidad Corporativa -->
                 <div class="text-center py-3 border-bottom border-secondary mb-3">
                     <div class="logo-chaskas" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></div>
-                    <h6 class="text-warning fw-bold mb-0">Vajillas y Chaskas</h6>
+                    <h6 class="text-warning fw-bold mb-0" data-empresa="nombre">Vajillas y Chaskas</h6>
                     <small class="text-light opacity-75">Panel Administrativo</small>
                 </div>
 
@@ -27,9 +27,9 @@
                     <li class="nav-item"><a href="dashboard.html" class="nav-link text-white">📊 Dashboard</a></li>
                     <li class="nav-item"><a href="pedidos.html" class="nav-link text-white active bg-secondary rounded">📦 Pedidos</a></li>
                     <li class="nav-item"><a href="productos.html" class="nav-link text-white">🫕 Productos</a></li>
-                    <li class="nav-item"><a href="usuarios.html" class="nav-link text-white">👥 Usuarios</a></li>
+                    <li class="nav-item" id="navItemUsuarios"><a href="usuarios.html" class="nav-link text-white">👥 Usuarios</a></li>
                     <li class="nav-item mt-4">
-                        <button onclick="cerrarSesion()" class="btn btn-outline-danger btn-sm w-100">🚪 Cerrar Sesión</button>
+                        <button type="button" id="btnCerrarSesionSide" class="btn btn-outline-danger btn-sm w-100">🚪 Cerrar Sesión</button>
                     </li>
                 </ul>
             </nav>
@@ -37,95 +37,304 @@
             <!-- Contenido Principal -->
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
                 <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
-                    <h1 class="h2">Gestión de Pedidos y Detalles</h1>
-                    <button onclick="cerrarSesion()" class="btn btn-danger btn-sm">Salir</button>
+                    <h1 class="h2 mb-0">Gestión de Pedidos y Detalles</h1>
+                    <button type="button" id="btnCerrarSesionTop" class="btn btn-danger btn-sm">Salir</button>
                 </div>
+
+                <!-- Filtros y Búsqueda -->
+                <div class="card border-0 shadow-sm p-3 mb-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <input type="text" id="buscarPedido" class="form-control form-control-sm" placeholder="Buscar por cliente, código o producto...">
+                        </div>
+                        <div class="col-md-4">
+                            <select id="filtroEstadoPedido" class="form-select form-select-sm">
+                                <option value="TODOS" selected>Todos los estados</option>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="En preparación">En preparación</option>
+                                <option value="Enviado">Enviado</option>
+                                <option value="Entregado">Entregado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <span class="text-muted small fw-semibold" id="contadorFilasPedidos">0 pedidos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel de Detalle Seleccionado -->
+                <div id="panelDetallePedido" class="card border-0 shadow-sm p-3 mb-3 d-none"></div>
 
                 <!-- Tabla de Pedidos Detallada -->
                 <div class="card border-0 shadow-sm p-3">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Cliente</th>
-                                <th>Producto Solicitado</th>
-                                <th>Detalles / Precio</th>
-                                <th>Fecha</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaPedidos">
-                            <!-- Los pedidos se cargarán dinámicamente aquí con todos sus detalles -->
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Producto Solicitado</th>
+                                    <th>Detalles / Precio</th>
+                                    <th>Fecha</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPedidos">
+                                <!-- Los pedidos se cargarán dinámicamente aquí con todos sus detalles -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </main>
         </div>
     </div>
 
+    <!-- Script principal de la tienda (contiene datos y funciones de empresa) -->
+    <script src="../js/main.js"></script>
+
     <!-- Script de Lógica para Pedidos con Detalles y Sesión -->
     <script>
-        // Función para cerrar sesión de forma segura
-        function cerrarSesion() {
-            localStorage.removeItem('adminLogueado');
-            localStorage.removeItem('usuarioActivo');
-            window.location.href = 'login.html';
-        }
-
-        const pedidosIniciales = [
-            { cliente: "Juan Pérez", producto: "Plato Llano Artesanal", precio: "45.00", fecha: "07/11/2026", estado: "Pendiente" }
-        ];
-
-        function cargarPedidos() {
-            let listaPedidos = JSON.parse(localStorage.getItem('listaPedidosAdmin'));
-            if (!listaPedidos) {
-                listaPedidos = pedidosIniciales;
-                localStorage.setItem('listaPedidosAdmin', JSON.stringify(listaPedidos));
+        (function () {
+            function cerrarSesion() {
+                localStorage.removeItem("adminLogueado");
+                localStorage.removeItem("usuarioActivo");
+                window.location.href = "login.html";
             }
 
-            const tabla = document.getElementById('tablaPedidos');
-            tabla.innerHTML = '';
+            window.cerrarSesion = cerrarSesion;
 
-            listaPedidos.forEach((ped, index) => {
-                const fila = document.createElement('tr');
-                fila.innerHTML = `
-                    <td>
-                        <strong>${ped.cliente || "Cliente Tienda Web"}</strong>
-                    </td>
-                    <td>
-                        <span class="fw-bold text-dark">🏺 ${ped.producto}</span>
-                    </td>
-                    <td>
-                        <span class="text-success fw-bold">S/ ${parseFloat(ped.precio).toFixed(2)}</span>
-                        <br><small class="text-muted">Orden generada desde catálogo</small>
-                    </td>
-                    <td>${ped.fecha || new Date().toLocaleDateString()}</td>
-                    <td><span class="badge bg-warning text-dark">${ped.estado || 'Pendiente'}</span></td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-info me-1" onclick="verDetallePedido(${index})">Detalles</button>
-                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarPedido(${index})">Eliminar</button>
-                    </td>
+            const pedidosIniciales = [
+                {
+                    codigo: "VYC-100101",
+                    cliente: "Juan Pérez",
+                    producto: "Plato Llano Artesanal",
+                    precio: 45.00,
+                    via: "Recojo en taller",
+                    metodoPago: "Yape / Plin",
+                    fecha: "07/11/2026",
+                    estado: "Pendiente"
+                }
+            ];
+
+            function obtenerListaPedidos() {
+                let listaPedidos;
+                try {
+                    listaPedidos = JSON.parse(localStorage.getItem("listaPedidosAdmin") || "null");
+                } catch (e) {
+                    listaPedidos = null;
+                }
+
+                if (!Array.isArray(listaPedidos)) {
+                    listaPedidos = [...pedidosIniciales];
+                }
+
+                let ultimaOrden = null;
+                try {
+                    ultimaOrden = JSON.parse(localStorage.getItem("ultima_orden_confirmada") || "null");
+                } catch (e) {
+                    ultimaOrden = null;
+                }
+
+                if (ultimaOrden && ultimaOrden.codigo) {
+                    const existe = listaPedidos.some((p) => p && p.codigo === ultimaOrden.codigo);
+                    if (!existe) {
+                        const cant = parseInt(ultimaOrden.cantidad, 10);
+                        const descPiezas = cant > 0 ? ` (${cant} ${cant === 1 ? "pieza" : "piezas"})` : "";
+                        listaPedidos.unshift({
+                            codigo: ultimaOrden.codigo,
+                            cliente: ultimaOrden.cliente || "Cliente Tienda Web",
+                            telefono: ultimaOrden.telefono || "",
+                            correo: ultimaOrden.correo || "",
+                            producto: `Pedido web #${ultimaOrden.codigo}${descPiezas}`,
+                            precio: parseFloat(ultimaOrden.total) || 0,
+                            via: ultimaOrden.via || "Envío a domicilio",
+                            direccion: ultimaOrden.direccion || "",
+                            metodoPago: ultimaOrden.metodoPago || "Yape / Plin",
+                            fecha: ultimaOrden.fecha || new Date().toLocaleDateString("es-PE"),
+                            estado: "Pendiente"
+                        });
+                    }
+                }
+
+                localStorage.setItem("listaPedidosAdmin", JSON.stringify(listaPedidos));
+                return listaPedidos;
+            }
+
+            function badgeEstado(estado) {
+                if (estado === "Entregado") return "bg-success text-white";
+                if (estado === "Enviado") return "bg-primary text-white";
+                if (estado === "En preparación") return "bg-info text-dark";
+                return "bg-warning text-dark";
+            }
+
+            function cargarPedidos() {
+                const listaPedidos = obtenerListaPedidos();
+                const textoFiltro = (document.getElementById("buscarPedido")?.value || "").trim().toLowerCase();
+                const estadoFiltro = document.getElementById("filtroEstadoPedido")?.value || "TODOS";
+
+                const tabla = document.getElementById("tablaPedidos");
+                const contadorEl = document.getElementById("contadorFilasPedidos");
+                if (!tabla) return;
+
+                tabla.innerHTML = "";
+                let visibles = 0;
+
+                listaPedidos.forEach((ped, index) => {
+                    const estadoActual = ped.estado || "Pendiente";
+                    const clienteStr = String(ped.cliente || "Cliente Tienda Web");
+                    const productoStr = String(ped.producto || "Pieza artesanal");
+                    const codigoStr = String(ped.codigo || "");
+
+                    const coincideEstado = estadoFiltro === "TODOS" || estadoActual === estadoFiltro;
+                    const coincideTexto = !textoFiltro ||
+                        clienteStr.toLowerCase().includes(textoFiltro) ||
+                        productoStr.toLowerCase().includes(textoFiltro) ||
+                        codigoStr.toLowerCase().includes(textoFiltro);
+
+                    if (!coincideEstado || !coincideTexto) return;
+                    visibles += 1;
+
+                    const precioNum = parseFloat(ped.precio);
+                    const precioTexto = Number.isFinite(precioNum) ? `S/ ${precioNum.toFixed(2)}` : "S/ 0.00";
+                    const subdetalle = ped.via ? `${ped.via}${ped.metodoPago ? " · " + ped.metodoPago : ""}` : "Orden generada desde catálogo";
+
+                    const fila = document.createElement("tr");
+                    fila.innerHTML = `
+                        <td>
+                            <strong>${clienteStr}</strong>
+                            ${codigoStr ? `<br><small class="text-muted">${codigoStr}</small>` : ""}
+                        </td>
+                        <td>
+                            <span class="fw-bold text-dark">🏺 ${productoStr}</span>
+                        </td>
+                        <td>
+                            <span class="text-success fw-bold">${precioTexto}</span>
+                            <br><small class="text-muted">${subdetalle}</small>
+                        </td>
+                        <td>${ped.fecha || new Date().toLocaleDateString("es-PE")}</td>
+                        <td>
+                            <select class="form-select form-select-sm select-estado-pedido" data-index="${index}" aria-label="Estado del pedido">
+                                <option value="Pendiente" ${estadoActual === "Pendiente" ? "selected" : ""}>Pendiente</option>
+                                <option value="En preparación" ${estadoActual === "En preparación" ? "selected" : ""}>En preparación</option>
+                                <option value="Enviado" ${estadoActual === "Enviado" ? "selected" : ""}>Enviado</option>
+                                <option value="Entregado" ${estadoActual === "Entregado" ? "selected" : ""}>Entregado</option>
+                            </select>
+                            <span class="badge ${badgeEstado(estadoActual)} mt-1 d-inline-block">${estadoActual}</span>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-info me-1 btn-detalle-pedido" data-index="${index}">Detalles</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-pedido" data-index="${index}">Eliminar</button>
+                        </td>
+                    `;
+                    tabla.appendChild(fila);
+                });
+
+                if (visibles === 0) {
+                    tabla.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No hay pedidos que coincidan con el filtro seleccionado.</td>
+                        </tr>
+                    `;
+                }
+
+                if (contadorEl) {
+                    contadorEl.textContent = `${visibles} ${visibles === 1 ? "pedido" : "pedidos"}`;
+                }
+            }
+
+            function verDetallePedido(index) {
+                const listaPedidos = obtenerListaPedidos();
+                const p = listaPedidos[index];
+                const panel = document.getElementById("panelDetallePedido");
+                if (!p || !panel) return;
+
+                const precioNum = parseFloat(p.precio);
+                const totalStr = Number.isFinite(precioNum) ? `S/ ${precioNum.toFixed(2)}` : "S/ 0.00";
+
+                panel.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h6 class="fw-bold mb-2">📋 Detalle del Pedido ${p.codigo ? "#" + p.codigo : ""}</h6>
+                            <div class="row g-2 small">
+                                <div class="col-md-4"><strong>Cliente:</strong> ${p.cliente || "Cliente Tienda Web"}</div>
+                                <div class="col-md-4"><strong>Producto:</strong> ${p.producto || "-"}</div>
+                                <div class="col-md-4"><strong>Total:</strong> ${totalStr}</div>
+                                <div class="col-md-4"><strong>Entrega:</strong> ${p.via || "Por coordinar"}</div>
+                                <div class="col-md-4"><strong>Pago:</strong> ${p.metodoPago || "Por confirmar"}</div>
+                                <div class="col-md-4"><strong>Fecha:</strong> ${p.fecha || "-"}</div>
+                                ${p.telefono ? `<div class="col-md-6"><strong>Teléfono:</strong> ${p.telefono}</div>` : ""}
+                                ${p.correo ? `<div class="col-md-6"><strong>Correo:</strong> ${p.correo}</div>` : ""}
+                                ${p.direccion ? `<div class="col-12"><strong>Dirección:</strong> ${p.direccion}</div>` : ""}
+                            </div>
+                        </div>
+                        <button type="button" id="btnCerrarDetallePedido" class="btn-close" aria-label="Cerrar detalle"></button>
+                    </div>
                 `;
-                tabla.appendChild(fila);
-            });
-        }
-
-        function verDetallePedido(index) {
-            let listaPedidos = JSON.parse(localStorage.getItem('listaPedidosAdmin'));
-            const p = listaPedidos[index];
-            alert(`📋 DETALLE DEL PEDIDO:\n\nCliente: ${p.cliente}\nProducto: ${p.producto}\nPrecio: S/ ${p.precio}\nFecha: ${p.fecha}\nEstado: ${p.estado}`);
-        }
-
-        function eliminarPedido(index) {
-            let listaPedidos = JSON.parse(localStorage.getItem('listaPedidosAdmin'));
-            if (confirm(`¿Estás seguro de eliminar este pedido?`)) {
-                listaPedidos.splice(index, 1);
-                localStorage.setItem('listaPedidosAdmin', JSON.stringify(listaPedidos));
-                cargarPedidos();
+                panel.classList.remove("d-none");
+                document.getElementById("btnCerrarDetallePedido")?.addEventListener("click", function () {
+                    panel.classList.add("d-none");
+                });
             }
-        }
 
-        window.onload = cargarPedidos;
+            function eliminarPedido(index) {
+                const listaPedidos = obtenerListaPedidos();
+                if (!listaPedidos[index]) return;
+                if (confirm("¿Estás seguro de eliminar este pedido?")) {
+                    listaPedidos.splice(index, 1);
+                    localStorage.setItem("listaPedidosAdmin", JSON.stringify(listaPedidos));
+                    document.getElementById("panelDetallePedido")?.classList.add("d-none");
+                    cargarPedidos();
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                let usuarioActivo = null;
+                try {
+                    usuarioActivo = JSON.parse(localStorage.getItem("usuarioActivo") || "null");
+                } catch (e) {
+                    usuarioActivo = null;
+                }
+                if (usuarioActivo && usuarioActivo.rol && usuarioActivo.rol !== "Administrador") {
+                    document.getElementById("navItemUsuarios")?.classList.add("d-none");
+                }
+
+                document.getElementById("btnCerrarSesionSide")?.addEventListener("click", cerrarSesion);
+                document.getElementById("btnCerrarSesionTop")?.addEventListener("click", cerrarSesion);
+
+                document.getElementById("buscarPedido")?.addEventListener("input", cargarPedidos);
+                document.getElementById("filtroEstadoPedido")?.addEventListener("change", cargarPedidos);
+
+                document.getElementById("tablaPedidos")?.addEventListener("change", function (e) {
+                    const select = e.target.closest(".select-estado-pedido");
+                    if (!select) return;
+                    const idx = parseInt(select.dataset.index || "-1", 10);
+                    const listaPedidos = obtenerListaPedidos();
+                    if (idx >= 0 && listaPedidos[idx]) {
+                        listaPedidos[idx].estado = select.value;
+                        localStorage.setItem("listaPedidosAdmin", JSON.stringify(listaPedidos));
+                        cargarPedidos();
+                    }
+                });
+
+                document.getElementById("tablaPedidos")?.addEventListener("click", function (e) {
+                    const btnDet = e.target.closest(".btn-detalle-pedido");
+                    if (btnDet) {
+                        verDetallePedido(parseInt(btnDet.dataset.index || "-1", 10));
+                        return;
+                    }
+                    const btnEli = e.target.closest(".btn-eliminar-pedido");
+                    if (btnEli) {
+                        eliminarPedido(parseInt(btnEli.dataset.index || "-1", 10));
+                    }
+                });
+
+                cargarPedidos();
+            });
+        })();
     </script>
 
     <!-- Bootstrap 5 JS Bundle -->

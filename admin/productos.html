@@ -19,7 +19,7 @@
                 <!-- Identidad Corporativa -->
                 <div class="text-center py-3 border-bottom border-secondary mb-3">
                     <div class="logo-chaskas" role="img" aria-label="Logo Marino Lulayco - Cerámica Utilitaria"></div>
-                    <h6 class="text-warning fw-bold mb-0">Vajillas y Chaskas</h6>
+                    <h6 class="text-warning fw-bold mb-0" data-empresa="nombre">Vajillas y Chaskas</h6>
                     <small class="text-light opacity-75">Panel Administrativo</small>
                 </div>
 
@@ -27,62 +27,88 @@
                     <li class="nav-item"><a href="dashboard.html" class="nav-link text-white">📊 Dashboard</a></li>
                     <li class="nav-item"><a href="pedidos.html" class="nav-link text-white">📦 Pedidos</a></li>
                     <li class="nav-item"><a href="productos.html" class="nav-link text-white active bg-secondary rounded">🫕 Productos</a></li>
-                    <li class="nav-item"><a href="usuarios.html" class="nav-link text-white" id="menuUsuarios">👥 Usuarios</a></li>
+                    <li class="nav-item" id="navItemUsuarios"><a href="usuarios.html" class="nav-link text-white" id="menuUsuarios">👥 Usuarios</a></li>
                     <li class="nav-item mt-4">
-                        <button onclick="cerrarSesion()" class="btn btn-outline-danger btn-sm w-100">🚪 Cerrar Sesión</button>
+                        <button type="button" id="btnCerrarSesionSide" class="btn btn-outline-danger btn-sm w-100">🚪 Cerrar Sesión</button>
                     </li>
                 </ul>
             </nav>
 
             <!-- Contenido Principal -->
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
-                <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
-                    <h1 class="h2">Catálogo de Productos</h1>
+                <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom flex-wrap gap-2">
+                    <h1 class="h2 mb-0">Catálogo de Productos</h1>
                     <div class="d-flex gap-2">
                         <!-- Botón para abrir el Modal de Nuevo Producto -->
-                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoProducto">+ Nuevo Producto</button>
-                        <button onclick="cerrarSesion()" class="btn btn-danger btn-sm">Salir</button>
+                        <button type="button" id="btnAbrirNuevoProducto" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoProducto">+ Nuevo Producto</button>
+                        <button type="button" id="btnCerrarSesionTop" class="btn btn-danger btn-sm">Salir</button>
+                    </div>
+                </div>
+
+                <div id="avisoProductosAdmin" class="mb-3"></div>
+
+                <!-- Búsqueda y Filtro -->
+                <div class="card border-0 shadow-sm p-3 mb-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <input type="text" id="buscarProducto" class="form-control form-control-sm" placeholder="Buscar producto por nombre...">
+                        </div>
+                        <div class="col-md-4">
+                            <select id="filtroCategoriaProd" class="form-select form-select-sm">
+                                <option value="TODAS" selected>Todas las categorías</option>
+                                <option value="Vajilla Unitaria">Vajilla Unitaria</option>
+                                <option value="Juegos">Juegos</option>
+                                <option value="Personalizados">Personalizados</option>
+                                <option value="Accesorios">Accesorios</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <span class="text-muted small fw-semibold" id="contadorProductosAdmin">0 productos</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Tabla de Productos -->
                 <div class="card border-0 shadow-sm p-3">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Imagen</th>
-                                <th>Nombre</th>
-                                <th>Categoría</th>
-                                <th>Precio</th>
-                                <th>Stock</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaProductos">
-                            <!-- Los productos se cargarán dinámicamente aquí -->
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Imagen</th>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaProductos">
+                                <!-- Los productos se cargarán dinámicamente aquí -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </main>
         </div>
     </div>
 
-    <!-- Modal para Agregar Nuevo Producto -->
+    <!-- Modal para Agregar / Editar Producto -->
     <div class="modal fade" id="modalNuevoProducto" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title">Agregar Nuevo Producto</h5>
+                    <h5 class="modal-title" id="tituloModalProducto">Agregar Nuevo Producto</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="formNuevoProducto">
+                    <form id="formNuevoProducto" novalidate>
+                        <input type="hidden" id="indiceEditarProd" value="-1">
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Nombre del Producto</label>
+                            <label for="nombreProd" class="form-label small fw-bold">Nombre del Producto</label>
                             <input type="text" id="nombreProd" class="form-control" placeholder="Ej. Taza Rústica" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Categoría</label>
+                            <label for="categoriaProd" class="form-label small fw-bold">Categoría</label>
                             <select id="categoriaProd" class="form-select">
                                 <option value="Vajilla Unitaria">Vajilla Unitaria</option>
                                 <option value="Juegos">Juegos</option>
@@ -91,92 +117,257 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Precio (S/)</label>
-                            <input type="number" step="0.01" id="precioProd" class="form-control" placeholder="45.00" required>
+                            <label for="precioProd" class="form-label small fw-bold">Precio (S/)</label>
+                            <input type="number" step="0.01" min="0" id="precioProd" class="form-control" placeholder="45.00" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Stock Disponible</label>
-                            <input type="number" id="stockProd" class="form-control" placeholder="10" required>
+                            <label for="stockProd" class="form-label small fw-bold">Stock Disponible</label>
+                            <input type="number" min="0" id="stockProd" class="form-control" placeholder="10" required>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 fw-bold">Guardar Producto</button>
+                        <button type="submit" id="btnGuardarProductoModal" class="btn btn-primary w-100 fw-bold">Guardar Producto</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Script principal de la tienda (contiene datos y funciones de empresa) -->
+    <script src="../js/main.js"></script>
+
     <!-- Script de Lógica para Sesión, Productos y LocalStorage -->
     <script>
-        // Función para cerrar sesión de forma segura
-        function cerrarSesion() {
-            localStorage.removeItem('adminLogueado');
-            localStorage.removeItem('usuarioActivo');
-            window.location.href = 'login.html';
-        }
-
-        const productosIniciales = [
-            { nombre: "Plato Llano Artesanal", categoria: "Vajilla Unitaria", precio: "45.00", stock: 15 },
-            { nombre: "Juego Dúo Azul Cobalto", categoria: "Juegos", precio: "240.00", stock: 8 }
-        ];
-
-        function cargarProductos() {
-            let listaProd = JSON.parse(localStorage.getItem('listaProductosAdmin'));
-            if (!listaProd) {
-                listaProd = productosIniciales;
-                localStorage.setItem('listaProductosAdmin', JSON.stringify(listaProd));
+        (function () {
+            function cerrarSesion() {
+                localStorage.removeItem("adminLogueado");
+                localStorage.removeItem("usuarioActivo");
+                window.location.href = "login.html";
             }
 
-            const tabla = document.getElementById('tablaProductos');
-            tabla.innerHTML = '';
+            window.cerrarSesion = cerrarSesion;
 
-            listaProd.forEach((p, index) => {
-                const fila = document.createElement('tr');
-                fila.innerHTML = `
-                    <td>🏺</td>
-                    <td>${p.nombre}</td>
-                    <td>${p.categoria}</td>
-                    <td>S/ ${parseFloat(p.precio).toFixed(2)}</td>
-                    <td><span class="badge bg-success">${p.stock} en stock</span></td>
-                    <td><button class="btn btn-sm btn-outline-danger" onclick="eliminarProducto(${index})">Eliminar</button></td>
+            const productosIniciales = [
+                { nombre: "Plato Llano Artesanal", categoria: "Vajilla Unitaria", precio: "45.00", stock: 15 },
+                { nombre: "Juego Dúo Azul Cobalto", categoria: "Juegos", precio: "240.00", stock: 8 }
+            ];
+
+            function mostrarAviso(mensaje, tipo) {
+                const box = document.getElementById("avisoProductosAdmin");
+                if (!box) return;
+                box.innerHTML = `
+                    <div class="alert alert-${tipo} alert-dismissible fade show py-2 px-3 small mb-0" role="alert">
+                        ${mensaje}
+                        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
                 `;
-                tabla.appendChild(fila);
-            });
-        }
-
-        document.getElementById('formNuevoProducto').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const nuevoProd = {
-                nombre: document.getElementById('nombreProd').value,
-                categoria: document.getElementById('categoriaProd').value,
-                precio: document.getElementById('precioProd').value,
-                stock: document.getElementById('stockProd').value
-            };
-
-            let listaProd = JSON.parse(localStorage.getItem('listaProductosAdmin')) || productosIniciales;
-            listaProd.push(nuevoProd);
-            localStorage.setItem('listaProductosAdmin', JSON.stringify(listaProd));
-
-            cargarProductos();
-
-            document.getElementById('formNuevoProducto').reset();
-            const modalEl = document.getElementById('modalNuevoProducto');
-            const modal = bootstrap.Modal.getInstance(modalEl);
-            modal.hide();
-
-            alert('¡Producto agregado con éxito!');
-        });
-
-        function eliminarProducto(index) {
-            let listaProd = JSON.parse(localStorage.getItem('listaProductosAdmin'));
-            if (confirm(`¿Estás seguro de eliminar el producto "${listaProd[index].nombre}"?`)) {
-                listaProd.splice(index, 1);
-                localStorage.setItem('listaProductosAdmin', JSON.stringify(listaProd));
-                cargarProductos();
             }
-        }
 
-        window.onload = cargarProductos;
+            function obtenerListaProductos() {
+                let listaProd;
+                try {
+                    listaProd = JSON.parse(localStorage.getItem("listaProductosAdmin") || "null");
+                } catch (e) {
+                    listaProd = null;
+                }
+
+                if (!Array.isArray(listaProd)) {
+                    listaProd = productosIniciales.map((p) => ({ ...p }));
+                    localStorage.setItem("listaProductosAdmin", JSON.stringify(listaProd));
+                }
+                return listaProd;
+            }
+
+            function guardarListaProductos(lista) {
+                localStorage.setItem("listaProductosAdmin", JSON.stringify(lista));
+            }
+
+            function cargarProductos() {
+                const listaProd = obtenerListaProductos();
+                const textoFiltro = (document.getElementById("buscarProducto")?.value || "").trim().toLowerCase();
+                const catFiltro = document.getElementById("filtroCategoriaProd")?.value || "TODAS";
+
+                const tabla = document.getElementById("tablaProductos");
+                const contador = document.getElementById("contadorProductosAdmin");
+                if (!tabla) return;
+
+                tabla.innerHTML = "";
+                let visibles = 0;
+
+                listaProd.forEach((p, index) => {
+                    const nombreStr = String(p.nombre || "");
+                    const catStr = String(p.categoria || "Vajilla Unitaria");
+                    const coincideTexto = !textoFiltro || nombreStr.toLowerCase().includes(textoFiltro);
+                    const coincideCat = catFiltro === "TODAS" || catStr === catFiltro;
+
+                    if (!coincideTexto || !coincideCat) return;
+                    visibles += 1;
+
+                    const precioNum = parseFloat(p.precio);
+                    const precioFmt = Number.isFinite(precioNum) ? `S/ ${precioNum.toFixed(2)}` : "S/ 0.00";
+                    const stockNum = Math.max(0, parseInt(p.stock, 10) || 0);
+                    const badgeClass = stockNum > 0 ? "bg-success" : "bg-secondary";
+
+                    const fila = document.createElement("tr");
+                    fila.innerHTML = `
+                        <td>🏺</td>
+                        <td class="fw-semibold">${nombreStr}</td>
+                        <td>${catStr}</td>
+                        <td>${precioFmt}</td>
+                        <td>
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 btn-stock-delta" data-index="${index}" data-delta="-1" aria-label="Reducir stock">-</button>
+                                <span class="badge ${badgeClass}">${stockNum} en stock</span>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 btn-stock-delta" data-index="${index}" data-delta="1" aria-label="Aumentar stock">+</button>
+                            </div>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-primary me-1 btn-editar-prod" data-index="${index}">Editar</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-prod" data-index="${index}">Eliminar</button>
+                        </td>
+                    `;
+                    tabla.appendChild(fila);
+                });
+
+                if (visibles === 0) {
+                    tabla.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No hay productos que coincidan con el filtro seleccionado.</td>
+                        </tr>
+                    `;
+                }
+
+                if (contador) {
+                    contador.textContent = `${visibles} ${visibles === 1 ? "producto" : "productos"}`;
+                }
+            }
+
+            function prepararModalNuevo() {
+                document.getElementById("indiceEditarProd").value = "-1";
+                document.getElementById("tituloModalProducto").textContent = "Agregar Nuevo Producto";
+                document.getElementById("btnGuardarProductoModal").textContent = "Guardar Producto";
+                document.getElementById("formNuevoProducto").reset();
+            }
+
+            function abrirModalEditar(index) {
+                const listaProd = obtenerListaProductos();
+                const prod = listaProd[index];
+                if (!prod) return;
+
+                document.getElementById("indiceEditarProd").value = String(index);
+                document.getElementById("tituloModalProducto").textContent = "Editar Producto";
+                document.getElementById("btnGuardarProductoModal").textContent = "Actualizar Producto";
+                document.getElementById("nombreProd").value = prod.nombre || "";
+                document.getElementById("categoriaProd").value = prod.categoria || "Vajilla Unitaria";
+                document.getElementById("precioProd").value = parseFloat(prod.precio) || 0;
+                document.getElementById("stockProd").value = Math.max(0, parseInt(prod.stock, 10) || 0);
+
+                const modalEl = document.getElementById("modalNuevoProducto");
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
+            }
+
+            function eliminarProducto(index) {
+                const listaProd = obtenerListaProductos();
+                if (!listaProd[index]) return;
+                if (confirm(`¿Estás seguro de eliminar el producto "${listaProd[index].nombre}"?`)) {
+                    const eliminado = listaProd[index].nombre;
+                    listaProd.splice(index, 1);
+                    guardarListaProductos(listaProd);
+                    cargarProductos();
+                    mostrarAviso(`Producto "<strong>${eliminado}</strong>" eliminado.`, "secondary");
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                let usuarioActivo = null;
+                try {
+                    usuarioActivo = JSON.parse(localStorage.getItem("usuarioActivo") || "null");
+                } catch (e) {
+                    usuarioActivo = null;
+                }
+                if (usuarioActivo && usuarioActivo.rol && usuarioActivo.rol !== "Administrador") {
+                    document.getElementById("navItemUsuarios")?.classList.add("d-none");
+                }
+
+                document.getElementById("btnCerrarSesionSide")?.addEventListener("click", cerrarSesion);
+                document.getElementById("btnCerrarSesionTop")?.addEventListener("click", cerrarSesion);
+                document.getElementById("btnAbrirNuevoProducto")?.addEventListener("click", prepararModalNuevo);
+                document.getElementById("buscarProducto")?.addEventListener("input", cargarProductos);
+                document.getElementById("filtroCategoriaProd")?.addEventListener("change", cargarProductos);
+
+                document.getElementById("formNuevoProducto")?.addEventListener("submit", function (e) {
+                    e.preventDefault();
+
+                    const nombre = (document.getElementById("nombreProd")?.value || "").trim();
+                    const categoria = document.getElementById("categoriaProd")?.value || "Vajilla Unitaria";
+                    const precioNum = parseFloat(document.getElementById("precioProd")?.value || "");
+                    const stockNum = parseInt(document.getElementById("stockProd")?.value || "", 10);
+                    const indiceEditar = parseInt(document.getElementById("indiceEditarProd")?.value || "-1", 10);
+
+                    if (!nombre || !Number.isFinite(precioNum) || precioNum < 0 || !Number.isFinite(stockNum) || stockNum < 0) {
+                        mostrarAviso("Completa un nombre válido, un precio mayor o igual a 0 y un stock válido.", "danger");
+                        return;
+                    }
+
+                    const listaProd = obtenerListaProductos();
+                    const datosProd = {
+                        nombre,
+                        categoria,
+                        precio: precioNum.toFixed(2),
+                        stock: stockNum
+                    };
+
+                    if (indiceEditar >= 0 && listaProd[indiceEditar]) {
+                        listaProd[indiceEditar] = datosProd;
+                        mostrarAviso(`Producto "<strong>${nombre}</strong>" actualizado con éxito.`, "success");
+                    } else {
+                        listaProd.push(datosProd);
+                        mostrarAviso(`¡Producto "<strong>${nombre}</strong>" agregado con éxito!`, "success");
+                    }
+
+                    guardarListaProductos(listaProd);
+                    cargarProductos();
+
+                    document.getElementById("formNuevoProducto").reset();
+                    document.getElementById("indiceEditarProd").value = "-1";
+                    const modalEl = document.getElementById("modalNuevoProducto");
+                    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                    modal.hide();
+                });
+
+                document.getElementById("tablaProductos")?.addEventListener("click", function (e) {
+                    const btnDelta = e.target.closest(".btn-stock-delta");
+                    if (btnDelta) {
+                        const idx = parseInt(btnDelta.dataset.index || "-1", 10);
+                        const delta = parseInt(btnDelta.dataset.delta || "0", 10);
+                        const listaProd = obtenerListaProductos();
+                        if (idx >= 0 && listaProd[idx]) {
+                            const actual = Math.max(0, parseInt(listaProd[idx].stock, 10) || 0);
+                            listaProd[idx].stock = Math.max(0, actual + delta);
+                            guardarListaProductos(listaProd);
+                            cargarProductos();
+                        }
+                        return;
+                    }
+
+                    const btnEdit = e.target.closest(".btn-editar-prod");
+                    if (btnEdit) {
+                        abrirModalEditar(parseInt(btnEdit.dataset.index || "-1", 10));
+                        return;
+                    }
+
+                    const btnElim = e.target.closest(".btn-eliminar-prod");
+                    if (btnElim) {
+                        eliminarProducto(parseInt(btnElim.dataset.index || "-1", 10));
+                    }
+                });
+
+                cargarProductos();
+            });
+        })();
     </script>
 
     <!-- Bootstrap 5 JS Bundle -->

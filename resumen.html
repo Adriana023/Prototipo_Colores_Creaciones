@@ -48,10 +48,11 @@
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
-                <input type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
+                <input id="buscadorResumen" type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
             </div>
             <!-- Acciones -->
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorHeaderResumen">0</span>)</a>
                 <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
@@ -79,88 +80,31 @@
         <p class="text-muted">Revisa los artículos seleccionados, verifica cantidades y procede con el envío.</p>
 
         <!-- Pasos de Compra -->
-        <div class="d-flex justify-content-between border-bottom pb-3 mb-4 text-center">
+        <div class="d-flex justify-content-between flex-wrap gap-2 border-bottom pb-3 mb-4 text-center">
             <span class="step-pill bg-dark text-white">1. Revisión de pedido</span>
-            <span class="step-pill bg-light text-muted"><a href="envio.html" class="text-decoration-none text-muted">2. Recojo y envío</a></span>
+            <a href="envio.html" class="step-pill bg-light text-muted text-decoration-none">2. Recojo y envío</a>
             <span class="step-pill bg-light text-muted">3. Confirmación y pago</span>
         </div>
+
+        <div id="avisoResumen"></div>
 
         <div class="row g-4">
             <!-- Columna Izquierda: Lista de Productos en el Pedido -->
             <div class="col-lg-8">
                 <div class="bg-custom-yellow p-2 rounded mb-3 d-flex justify-content-between align-items-center">
                     <h6 class="fw-bold mb-0 text-dark">Tus piezas elegidas</h6>
-                    <span class="small text-dark fw-semibold">Precio unitario · Subtotal</span>
-                </div>
-
-                <!-- Producto 1 -->
-                <div class="card border-0 shadow-sm mb-3">
-                    <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=200&q=80" class="rounded object-fit-cover" style="width: 70px; height: 70px;" alt="Plato Llano">
-                            <div>
-                                <span class="text-muted extra-small d-uppercase">Cerámica</span>
-                                <h6 class="fw-bold mb-1">Plato Llano</h6>
-                                <p class="text-muted small mb-0">Esmalte terracota mate (26 cm)</p>
-                                <span class="text-success small">✔ Stock disponible</span>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            <span class="text-muted small d-block">S/ 45</span>
-                            <span class="fw-bold text-dark">S/ 45</span>
-                        </div>
-                    </div>
-                    <div class="card-footer bg-white border-top-0 pt-0 pb-2 px-3">
-                        <button class="btn btn-outline-secondary btn-sm extra-small">Editar opción &orarr;</button>
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" id="btnVaciarPedido" class="btn btn-sm btn-outline-dark py-0 px-2 extra-small">Vaciar pedido</button>
+                        <span class="small text-dark fw-semibold">Precio unitario · Subtotal</span>
                     </div>
                 </div>
 
-                <!-- Producto 2 -->
-                <div class="card border-0 shadow-sm mb-3">
-                    <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=200&q=80" class="rounded object-fit-cover" style="width: 70px; height: 70px;" alt="Juego Demostración">
-                            <div>
-                                <span class="text-muted extra-small d-uppercase">Sets y vajillas</span>
-                                <h6 class="fw-bold mb-1">Juego Demostración</h6>
-                                <p class="text-muted small mb-0">Set de piezas armadas de 12 piezas (Azul cobalto)</p>
-                                <span class="text-success small">✔ Stock disponible</span>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            <span class="text-muted small d-block">S/ 540</span>
-                            <span class="fw-bold text-dark">S/ 540</span>
-                        </div>
-                    </div>
-                    <div class="card-footer bg-white border-top-0 pt-0 pb-2 px-3">
-                        <button class="btn btn-outline-secondary btn-sm extra-small">Editar opción &orarr;</button>
-                    </div>
-                </div>
+                <!-- Contenedor Dinámico de Productos -->
+                <div id="listaProductosResumen"></div>
 
-                <!-- Producto 3 -->
-                <div class="card border-0 shadow-sm mb-3">
-                    <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=200&q=80" class="rounded object-fit-cover" style="width: 70px; height: 70px;" alt="Plato personalizado">
-                            <div>
-                                <span class="text-muted extra-small d-uppercase">A medida</span>
-                                <h6 class="fw-bold mb-1">Plato personalizado</h6>
-                                <p class="text-muted small mb-0">Grabado en láser y esmalte a medida</p>
-                                <span class="text-muted small">Bajo pedido exclusivo</span>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            <span class="text-muted small d-block">S/ 255</span>
-                            <span class="fw-bold text-dark">S/ 255</span>
-                        </div>
-                    </div>
-                    <div class="card-footer bg-white border-top-0 pt-0 pb-2 px-3">
-                        <button class="btn btn-outline-secondary btn-sm extra-small">Editar opción &orarr;</button>
-                    </div>
-                </div>
-
-                <div class="text-muted extra-small mt-2">
-- Verificación formal de stock.
+                <div class="d-flex justify-content-between align-items-center text-muted extra-small mt-2">
+                    <span>- Verificación formal de stock.</span>
+                    <span id="estadoSincronizacionResumen"></span>
                 </div>
             </div>
 
@@ -170,27 +114,27 @@
                     <h5 class="fw-bold text-dark mb-3">Tu pedido en números</h5>
                     
                     <div class="d-flex justify-content-between small border-bottom border-dark border-opacity-15 py-2">
-                        <span class="text-secondary">Productos (3 artículos):</span>
-                        <strong class="text-dark">S/ 840</strong>
+                        <span class="text-secondary">Productos (<span id="resumenCantidadArticulos">0</span> artículos):</span>
+                        <strong id="resumenSubtotalProductos" class="text-dark">S/ 0.00</strong>
                     </div>
                     <div class="d-flex justify-content-between small border-bottom border-dark border-opacity-15 py-2">
                         <span class="text-secondary">Empaque protector:</span>
-                        <strong class="text-dark">S/ 0.00</strong>
+                        <strong id="resumenEmpaque" class="text-dark">S/ 0.00</strong>
                     </div>
                     <div class="d-flex justify-content-between small border-bottom border-dark border-opacity-15 py-2">
                         <span class="text-secondary">Envío estimado:</span>
-                        <strong class="text-dark">S/ 0.00</strong>
+                        <strong id="resumenEnvioEstimado" class="text-dark">S/ 0.00</strong>
                     </div>
                     <div class="d-flex justify-content-between py-3">
                         <span class="fw-bold text-dark fs-5">Monto total:</span>
-                        <strong class="text-dark fs-4">S/ 840</strong>
+                        <strong id="resumenMontoTotal" class="text-dark fs-4">S/ 0.00</strong>
                     </div>
 
                     <p class="small text-secondary mb-3" style="font-size: 0.8rem;">
                         Recuerda que los precios incluyen impuestos locales y embalaje especial anti-golpes para su transporte.
                     </p>
 
-                    <a href="envio.html" class="btn btn-custom-orange w-100 fw-bold py-2 shadow-sm text-decoration-none text-white text-center">Proceder al envío &rarr;</a>
+                    <a id="btnProcederEnvio" href="envio.html" class="btn btn-custom-orange w-100 fw-bold py-2 shadow-sm text-decoration-none text-white text-center">Proceder al envío &rarr;</a>
 
                     <div class="border border-warning rounded p-2 mt-3 bg-white">
                         <span class="fw-bold small text-dark d-block mb-1">¿Qué sigue a continuación?</span>
@@ -274,12 +218,360 @@
 
     <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
+
+    <!-- Funcionalidades interactivas completas para el resumen del pedido -->
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof aplicarDatosEmpresa === "function") {
-                aplicarDatosEmpresa();
+        (function () {
+            const STORAGE_KEY = "pedido_colores_creaciones";
+            const INICIALIZADO_KEY = "pedido_inicializado_resumen_v1";
+
+            const PRODUCTOS_BASE = [
+                {
+                    id: "base-1",
+                    categoria: "Cerámica",
+                    nombre: "Plato Llano",
+                    detalle: "Esmalte terracota mate (26 cm)",
+                    precio: 45,
+                    cantidad: 1,
+                    stockTexto: "✔ Stock disponible",
+                    stockOk: true,
+                    imagen: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=200&q=80"
+                },
+                {
+                    id: "base-2",
+                    categoria: "Sets y vajillas",
+                    nombre: "Juego Demostración",
+                    detalle: "Set de piezas armadas de 12 piezas (Azul cobalto)",
+                    precio: 540,
+                    cantidad: 1,
+                    stockTexto: "✔ Stock disponible",
+                    stockOk: true,
+                    imagen: "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=200&q=80"
+                },
+                {
+                    id: "base-3",
+                    categoria: "A medida",
+                    nombre: "Plato personalizado",
+                    detalle: "Grabado en láser y esmalte a medida",
+                    precio: 255,
+                    cantidad: 1,
+                    stockTexto: "Bajo pedido exclusivo",
+                    stockOk: false,
+                    imagen: "https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=200&q=80"
+                }
+            ];
+
+            let itemsPedido = [];
+            let indiceEditando = null;
+
+            function normalizarItems(raw) {
+                if (!Array.isArray(raw)) return [];
+                return raw.map((item, idx) => {
+                    const precio = parseFloat(item.precio);
+                    const cantidad = Math.max(1, parseInt(item.cantidad, 10) || 1);
+                    const pers = item.personalizado || null;
+                    let detalle = item.detalle || "";
+                    if (!detalle && pers) {
+                        const partes = [];
+                        if (pers.uso) partes.push(`Uso: ${pers.uso}`);
+                        if (pers.notas) partes.push(`Nota: ${pers.notas}`);
+                        detalle = partes.join(" · ") || "Pieza personalizada a medida";
+                    }
+                    if (!detalle) {
+                        detalle = "Cerámica artesanal hecha a mano";
+                    }
+
+                    return {
+                        id: item.id || `item-${idx}-${Date.now()}`,
+                        categoria: item.categoria || (pers ? "A medida" : "Cerámica"),
+                        nombre: item.nombre || "Pieza artesanal",
+                        detalle: detalle,
+                        precio: Number.isNaN(precio) ? 0 : precio,
+                        cantidad: cantidad,
+                        stockTexto: item.stockTexto || (pers ? "Bajo pedido exclusivo" : "✔ Stock disponible"),
+                        stockOk: typeof item.stockOk === "boolean" ? item.stockOk : !pers,
+                        imagen: item.imagen || "assets/muestra.jpeg",
+                        personalizado: pers
+                    };
+                });
             }
-        });
+
+            function cargarItems() {
+                try {
+                    const guardado = localStorage.getItem(STORAGE_KEY);
+                    if (guardado !== null) {
+                        itemsPedido = normalizarItems(JSON.parse(guardado));
+                        return;
+                    }
+                } catch (e) {
+                    itemsPedido = [];
+                }
+
+                if (!localStorage.getItem(INICIALIZADO_KEY)) {
+                    itemsPedido = PRODUCTOS_BASE.map((p) => ({ ...p }));
+                    localStorage.setItem(INICIALIZADO_KEY, "1");
+                    guardarItems();
+                } else {
+                    itemsPedido = [];
+                }
+            }
+
+            function guardarItems() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(itemsPedido));
+            }
+
+            function mostrarAviso(htmlMensaje, tipo = "info") {
+                const aviso = document.getElementById("avisoResumen");
+                if (!aviso) return;
+                aviso.innerHTML = `
+                    <div class="alert alert-${tipo} alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
+                        ${htmlMensaje}
+                        <button type="button" class="btn-close btn-sm p-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                `;
+            }
+
+            function actualizarTotales(itemsFiltrados) {
+                const listaCalculo = Array.isArray(itemsFiltrados) ? itemsFiltrados : itemsPedido;
+                const totalArticulos = listaCalculo.reduce((acc, item) => acc + item.cantidad, 0);
+                const subtotal = listaCalculo.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+                const empaque = 0;
+                const envio = 0;
+                const total = subtotal + empaque + envio;
+
+                const spanHeader = document.getElementById("contadorHeaderResumen");
+                const spanArticulos = document.getElementById("resumenCantidadArticulos");
+                const spanSubtotal = document.getElementById("resumenSubtotalProductos");
+                const spanEmpaque = document.getElementById("resumenEmpaque");
+                const spanEnvio = document.getElementById("resumenEnvioEstimado");
+                const spanTotal = document.getElementById("resumenMontoTotal");
+
+                if (spanHeader) spanHeader.textContent = String(totalArticulos);
+                if (spanArticulos) spanArticulos.textContent = String(totalArticulos);
+                if (spanSubtotal) spanSubtotal.textContent = `S/ ${subtotal.toFixed(2)}`;
+                if (spanEmpaque) spanEmpaque.textContent = `S/ ${empaque.toFixed(2)}`;
+                if (spanEnvio) spanEnvio.textContent = `S/ ${envio.toFixed(2)}`;
+                if (spanTotal) spanTotal.textContent = `S/ ${total.toFixed(2)}`;
+
+                localStorage.setItem("resumen_pedido_calculado", JSON.stringify({
+                    cantidadArticulos: totalArticulos,
+                    subtotal: subtotal,
+                    empaque: empaque,
+                    envio: envio,
+                    total: total
+                }));
+            }
+
+            function renderizarPedido() {
+                const contenedor = document.getElementById("listaProductosResumen");
+                if (!contenedor) return;
+
+                const termino = (document.getElementById("buscadorResumen")?.value || "").trim().toLowerCase();
+                const visibles = itemsPedido
+                    .map((item, idx) => ({ item, idx }))
+                    .filter(({ item }) => {
+                        if (!termino) return true;
+                        const texto = `${item.nombre} ${item.detalle} ${item.categoria}`.toLowerCase();
+                        return texto.includes(termino);
+                    });
+
+                if (visibles.length === 0) {
+                    contenedor.innerHTML = `
+                        <div class="card border-0 shadow-sm mb-3">
+                            <div class="card-body text-center py-4">
+                                <p class="fw-semibold text-dark mb-2">
+                                    ${termino ? "No hay piezas que coincidan con tu búsqueda." : "Tu pedido está vacío actualmente."}
+                                </p>
+                                <div class="d-flex justify-content-center flex-wrap gap-2">
+                                    <a href="catalogo.html" class="btn btn-custom-orange btn-sm">Ir al catálogo</a>
+                                    <a href="personalizar.html" class="btn btn-outline-secondary btn-sm">Personalizar pieza</a>
+                                    ${!termino ? '<button type="button" id="btnRestaurarEjemplo" class="btn btn-outline-dark btn-sm">Cargar piezas de ejemplo</button>' : ""}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById("btnRestaurarEjemplo")?.addEventListener("click", function () {
+                        itemsPedido = PRODUCTOS_BASE.map((p) => ({ ...p }));
+                        guardarItems();
+                        renderizarPedido();
+                        mostrarAviso("Se cargaron las piezas de ejemplo en el resumen.", "success");
+                    });
+                    actualizarTotales(visibles.map((v) => v.item));
+                    return;
+                }
+
+                contenedor.innerHTML = visibles.map(({ item, idx }) => {
+                    const subtotalItem = item.precio * item.cantidad;
+                    const estaEditando = indiceEditando === idx;
+
+                    return `
+                        <div class="card border-0 shadow-sm mb-3">
+                            <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="${item.imagen}"
+                                         class="rounded object-fit-cover"
+                                         style="width: 70px; height: 70px;"
+                                         alt="${item.nombre}"
+                                         onerror="this.onerror=null; this.src='assets/muestra.jpeg';">
+                                    <div>
+                                        <span class="text-muted extra-small text-uppercase">${item.categoria}</span>
+                                        <h6 class="fw-bold mb-1">${item.nombre}</h6>
+                                        <p class="text-muted small mb-1">${item.detalle}</p>
+                                        <span class="${item.stockOk ? "text-success" : "text-muted"} small">${item.stockTexto}</span>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-3 ms-auto">
+                                    <div class="input-group input-group-sm" style="width: 105px;">
+                                        <button type="button" class="btn btn-outline-secondary btn-cant-menos" data-idx="${idx}" aria-label="Disminuir cantidad">-</button>
+                                        <input type="number" min="1" max="99" class="form-control text-center input-cant-item" data-idx="${idx}" value="${item.cantidad}" aria-label="Cantidad">
+                                        <button type="button" class="btn btn-outline-secondary btn-cant-mas" data-idx="${idx}" aria-label="Aumentar cantidad">+</button>
+                                    </div>
+
+                                    <div class="text-end" style="min-width: 85px;">
+                                        <span class="text-muted small d-block">S/ ${item.precio.toFixed(2)}</span>
+                                        <span class="fw-bold text-dark">S/ ${subtotalItem.toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-footer bg-white border-top-0 pt-0 pb-2 px-3 d-flex justify-content-between align-items-center">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm extra-small btn-editar-item" data-idx="${idx}">Editar opción &orarr;</button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm extra-small btn-eliminar-item" data-idx="${idx}">Quitar</button>
+                                </div>
+                            </div>
+
+                            ${estaEditando ? `
+                                <div class="px-3 pb-3 pt-2 border-top bg-light">
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-7">
+                                            <label class="form-label extra-small fw-bold mb-1">Detalle / Esmalte / Nota</label>
+                                            <input type="text" class="form-control form-control-sm input-edicion-detalle" value="${item.detalle.replace(/"/g, "&quot;")}">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label extra-small fw-bold mb-1">Cantidad</label>
+                                            <input type="number" min="1" max="99" class="form-control form-control-sm input-edicion-cant" value="${item.cantidad}">
+                                        </div>
+                                        <div class="col-md-3 d-flex gap-1">
+                                            <button type="button" class="btn btn-success btn-sm w-100 btn-guardar-edicion" data-idx="${idx}">Guardar</button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm btn-cancelar-edicion">Cancelar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : ""}
+                        </div>
+                    `;
+                }).join("");
+
+                contenedor.querySelectorAll(".btn-cant-menos").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        const i = parseInt(btn.dataset.idx, 10);
+                        if (!itemsPedido[i]) return;
+                        itemsPedido[i].cantidad = Math.max(1, itemsPedido[i].cantidad - 1);
+                        guardarItems();
+                        renderizarPedido();
+                    });
+                });
+
+                contenedor.querySelectorAll(".btn-cant-mas").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        const i = parseInt(btn.dataset.idx, 10);
+                        if (!itemsPedido[i]) return;
+                        itemsPedido[i].cantidad = Math.min(99, itemsPedido[i].cantidad + 1);
+                        guardarItems();
+                        renderizarPedido();
+                    });
+                });
+
+                contenedor.querySelectorAll(".input-cant-item").forEach((inp) => {
+                    inp.addEventListener("change", function () {
+                        const i = parseInt(inp.dataset.idx, 10);
+                        if (!itemsPedido[i]) return;
+                        const nuevaCant = Math.max(1, Math.min(99, parseInt(inp.value || "1", 10) || 1));
+                        itemsPedido[i].cantidad = nuevaCant;
+                        guardarItems();
+                        renderizarPedido();
+                    });
+                });
+
+                contenedor.querySelectorAll(".btn-eliminar-item").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        const i = parseInt(btn.dataset.idx, 10);
+                        const removido = itemsPedido[i];
+                        if (!removido) return;
+                        itemsPedido.splice(i, 1);
+                        if (indiceEditando === i) indiceEditando = null;
+                        guardarItems();
+                        renderizarPedido();
+                        mostrarAviso(`Se quitó <strong>${removido.nombre}</strong> del pedido.`, "warning");
+                    });
+                });
+
+                contenedor.querySelectorAll(".btn-editar-item").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        const i = parseInt(btn.dataset.idx, 10);
+                        indiceEditando = indiceEditando === i ? null : i;
+                        renderizarPedido();
+                    });
+                });
+
+                contenedor.querySelectorAll(".btn-guardar-edicion").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        const i = parseInt(btn.dataset.idx, 10);
+                        const card = btn.closest(".card");
+                        if (!itemsPedido[i] || !card) return;
+                        const nuevoDetalle = (card.querySelector(".input-edicion-detalle")?.value || "").trim();
+                        const nuevaCant = Math.max(1, Math.min(99, parseInt(card.querySelector(".input-edicion-cant")?.value || "1", 10) || 1));
+                        if (nuevoDetalle) itemsPedido[i].detalle = nuevoDetalle;
+                        itemsPedido[i].cantidad = nuevaCant;
+                        indiceEditando = null;
+                        guardarItems();
+                        renderizarPedido();
+                        mostrarAviso(`Se actualizaron los cambios de <strong>${itemsPedido[i].nombre}</strong>.`, "success");
+                    });
+                });
+
+                contenedor.querySelectorAll(".btn-cancelar-edicion").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        indiceEditando = null;
+                        renderizarPedido();
+                    });
+                });
+
+                actualizarTotales(visibles.map((v) => v.item));
+            }
+
+            window.addEventListener("load", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                cargarItems();
+                renderizarPedido();
+
+                const estadoSync = document.getElementById("estadoSincronizacionResumen");
+                if (estadoSync) {
+                    estadoSync.textContent = "Sincronizado con tu pedido";
+                }
+
+                document.getElementById("buscadorResumen")?.addEventListener("input", renderizarPedido);
+
+                document.getElementById("btnVaciarPedido")?.addEventListener("click", function () {
+                    if (itemsPedido.length === 0) return;
+                    itemsPedido = [];
+                    indiceEditando = null;
+                    guardarItems();
+                    renderizarPedido();
+                    mostrarAviso("Se vaciaron las piezas del pedido actual.", "secondary");
+                });
+
+                document.getElementById("btnProcederEnvio")?.addEventListener("click", function () {
+                    guardarItems();
+                    actualizarTotales();
+                });
+            });
+        })();
     </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>

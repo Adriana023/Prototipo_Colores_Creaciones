@@ -16,6 +16,10 @@
         .nav-link:hover, .nav-link.active { color: #0d233a !important; font-weight: bold; }
         .btn-custom-orange { background-color: #e06d29; color: white; }
         .btn-custom-orange:hover { background-color: #c85a1b; color: white; }
+        .swatch-esmalte { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .swatch-esmalte.activo { box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #0d233a; transform: scale(1.08); }
+        .miniatura-galeria { cursor: pointer; transition: transform 0.15s ease; }
+        .miniatura-galeria:hover { transform: scale(1.02); }
     </style>
     <link rel="stylesheet" href="css/accesibilidad.css">
 </head>
@@ -34,10 +38,11 @@
             </a>
             <!-- Buscador -->
             <div class="input-group w-50 w-md-25 mb-2 mb-md-0" style="max-width: 300px;">
-                <input type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
+                <input id="buscadorDetalle" type="text" class="form-control form-control-sm" placeholder="Buscar vajillas o juegos...">
             </div>
             <!-- Acciones -->
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm">🛒 Pedido (<span id="contadorPedidoDetalle">0</span>)</a>
                 <a href="admin/login.html" class="btn btn-outline-dark btn-sm">Mi cuenta</a>
             </div>
         </div>
@@ -64,29 +69,32 @@
             <ol class="breadcrumb small">
                 <li class="breadcrumb-item"><a href="Index.html" class="text-decoration-none text-muted">Inicio</a></li>
                 <li class="breadcrumb-item"><a href="catalogo.html" class="text-decoration-none text-muted">Catálogo</a></li>
-                <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">Tazones y Piezas Pintadas a Mano</li>
+                <li id="breadcrumbProductoActual" class="breadcrumb-item active text-dark fw-bold" aria-current="page">Tazones y Piezas Pintadas a Mano</li>
             </ol>
         </nav>
+
+        <div id="alertaDetalle"></div>
 
         <div class="row g-5">
             <!-- Galería de Imágenes del Producto -->
             <div class="col-lg-7">
                 <div class="mb-3">
-                    <img src="assets/muestra.jpeg"
+                    <img id="imagenPrincipalDetalle"
+                         src="assets/muestra.jpeg"
                          class="img-fluid rounded shadow-sm w-100 object-fit-cover"
                          style="height: 380px; object-position: center;"
                          alt="Muestra de tazones y piezas de cerámica pintadas a mano por Colores y Creaciones"
                          onerror="this.onerror=null; this.src='assets/Catalogo/muestra.jpeg';">
                 </div>
-                <div class="row g-2">
+                <div class="row g-2" id="galeriaMiniaturasDetalle">
                     <div class="col-4">
-                        <img src="assets/Catalogo/plato_artesanal.png" class="img-fluid rounded border border-warning border-2 object-fit-cover" style="height: 90px; width: 100%;" alt="Vista frontal">
+                        <img src="assets/Catalogo/plato_artesanal.png" class="img-fluid rounded border border-warning border-2 object-fit-cover miniatura-galeria" style="height: 90px; width: 100%;" alt="Vista frontal">
                     </div>
                     <div class="col-4">
-                        <img src="assets/Catalogo/juego_vajilla.png" class="img-fluid rounded object-fit-cover" style="height: 90px; width: 100%;" alt="Vista posterior">
+                        <img src="assets/Catalogo/juego_vajilla.png" class="img-fluid rounded border object-fit-cover miniatura-galeria" style="height: 90px; width: 100%;" alt="Vista posterior">
                     </div>
                     <div class="col-4">
-                        <img src="assets/Catalogo/vajilla_juego.png" class="img-fluid rounded object-fit-cover" style="height: 90px; width: 100%;" alt="En ambiente">
+                        <img src="assets/Catalogo/vajilla_juego.png" class="img-fluid rounded border object-fit-cover miniatura-galeria" style="height: 90px; width: 100%;" alt="En ambiente">
                     </div>
                 </div>
             </div>
@@ -94,35 +102,37 @@
             <!-- Información de Compra y Opciones -->
             <div class="col-lg-5">
                 <span class="text-muted small text-uppercase">CERÁMICA ARTESANAL · <span data-empresa="nombre">Colores &amp; Creaciones</span></span>
-                <h1 class="fw-bold text-dark display-6 mt-1 mb-2">Tazones y Piezas Pintadas a Mano</h1>
-                <p class="text-muted small mb-3">Tazones y piezas utilitarias pintadas a mano con motivos florales y espirales en tonos vibrantes y esmalte libre de plomo, pensadas para acompañar el día a día en la mesa.</p>
+                <h1 id="tituloProductoDetalle" class="fw-bold text-dark display-6 mt-1 mb-2">Tazones y Piezas Pintadas a Mano</h1>
+                <p id="descripcionProductoDetalle" class="text-muted small mb-3">Tazones y piezas utilitarias pintadas a mano con motivos florales y espirales en tonos vibrantes y esmalte libre de plomo, pensadas para acompañar el día a día en la mesa.</p>
                 
-                <h3 class="fw-bold text-dark mb-3">S/ 45 <span class="fs-6 text-muted fw-normal">/ unidad (incluye impuestos)</span></h3>
+                <h3 class="fw-bold text-dark mb-3"><span id="precioProductoDetalle">S/ 45.00</span> <span class="fs-6 text-muted fw-normal">/ unidad (incluye impuestos)</span></h3>
                 
                 <!-- Selector de Esmaltes / Colores -->
                 <div class="mb-3">
-                    <label class="form-label small fw-bold text-dark">Selecciona el esmalte:</label>
-                    <div class="d-flex gap-2">
-                        <span class="rounded-circle bg-danger d-inline-block border border-dark" style="width: 25px; height: 25px; cursor: pointer;" title="Terracota"></span>
-                        <span class="rounded-circle bg-primary d-inline-block" style="width: 25px; height: 25px; cursor: pointer;" title="Azul Cobalto"></span>
-                        <span class="rounded-circle bg-warning d-inline-block" style="width: 25px; height: 25px; cursor: pointer;" title="Blanco Crema"></span>
+                    <label class="form-label small fw-bold text-dark">
+                        Selecciona el esmalte: <span id="textoEsmalteSeleccionado" class="text-primary fw-normal">Terracota</span>
+                    </label>
+                    <div id="selectorEsmaltes" class="d-flex gap-2">
+                        <button type="button" class="rounded-circle bg-danger border border-dark swatch-esmalte activo p-0" data-esmalte="Terracota" data-extra="0" style="width: 26px; height: 26px;" title="Terracota" aria-label="Esmalte Terracota"></button>
+                        <button type="button" class="rounded-circle bg-primary border-0 swatch-esmalte p-0" data-esmalte="Azul Cobalto" data-extra="3" style="width: 26px; height: 26px;" title="Azul Cobalto" aria-label="Esmalte Azul Cobalto"></button>
+                        <button type="button" class="rounded-circle bg-warning border-0 swatch-esmalte p-0" data-esmalte="Blanco Crema" data-extra="0" style="width: 26px; height: 26px;" title="Blanco Crema" aria-label="Esmalte Blanco Crema"></button>
                     </div>
                 </div>
 
                 <!-- Selectores de Medidas / Tipo -->
                 <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <label class="form-label small fw-bold">Medida</label>
-                        <select class="form-select form-select-sm">
-                            <option selected>26 cm (Estándar)</option>
-                            <option value="1">22 cm (Mediano)</option>
+                        <label for="selectMedidaDetalle" class="form-label small fw-bold">Medida</label>
+                        <select id="selectMedidaDetalle" class="form-select form-select-sm">
+                            <option value="26 cm (Estándar)" data-extra="0" selected>26 cm (Estándar)</option>
+                            <option value="22 cm (Mediano)" data-extra="-4">22 cm (Mediano)</option>
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-bold">Acabado</label>
-                        <select class="form-select form-select-sm">
-                            <option selected>Mate natural</option>
-                            <option value="1">Brillo suave</option>
+                        <label for="selectAcabadoDetalle" class="form-label small fw-bold">Acabado</label>
+                        <select id="selectAcabadoDetalle" class="form-select form-select-sm">
+                            <option value="Mate natural" data-extra="0" selected>Mate natural</option>
+                            <option value="Brillo suave" data-extra="2">Brillo suave</option>
                         </select>
                     </div>
                 </div>
@@ -130,9 +140,13 @@
                 <div class="text-success small mb-3 fw-semibold">✔ Stock disponible para envío inmediato</div>
 
                 <!-- Cantidad y Botón de Añadir -->
-                <div class="d-flex gap-2 mb-4">
-                    <input type="number" class="form-control text-center" value="1" min="1" style="width: 80px;">
-                    <a href="resumen.html" class="btn btn-custom-orange w-100 fw-bold py-2">Añadir al pedido &rarr;</a>
+                <div class="d-flex gap-2 mb-3">
+                    <input id="inputCantidadDetalle" type="number" class="form-control text-center" value="1" min="1" max="99" style="width: 80px;" aria-label="Cantidad">
+                    <button id="btnAnadirPedidoDetalle" type="button" class="btn btn-custom-orange w-100 fw-bold py-2">Añadir al pedido &rarr;</button>
+                </div>
+
+                <div class="mb-4">
+                    <a href="resumen.html" class="btn btn-outline-dark btn-sm w-100">Ir a ver resumen de pedido &rarr;</a>
                 </div>
 
                 <!-- Banner amarillo de aviso rápido -->
@@ -156,6 +170,10 @@
                         <strong class="text-dark">Sí</strong>
                     </div>
                     <div class="d-flex justify-content-between border-bottom py-2 small">
+                        <span class="text-muted">Acabado elegido</span>
+                        <strong id="detalleAcabadoFicha" class="text-dark">Mate natural</strong>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom py-2 small">
                         <span class="text-muted">País de origen</span>
                         <strong class="text-dark">Perú</strong>
                     </div>
@@ -177,55 +195,79 @@
         <!-- Sección de Productos Relacionados -->
         <div class="mt-5 pt-4 border-top">
             <h3 class="fw-bold text-dark mb-4">Vuelve un lugar rico en tu mesa.</h3>
-            <div class="row g-4">
+            <div id="gridRelacionadosDetalle" class="row g-4">
                 <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card h-100 border-0 shadow-sm tarjeta-relacionado"
+                         data-nombre="Juego de Jarra y Tetera"
+                         data-precio="38"
+                         data-imagen="assets/Catalogo/juego_vajilla.png"
+                         data-descripcion="Conjunto de jarra y tetera en cerámica oscura pintada a mano con motivos florales artesanales.">
                         <img src="assets/Catalogo/juego_vajilla.png"
                              class="card-img-top object-fit-cover"
                              style="height: 175px; object-position: center;"
                              alt="Juego de jarra y tetera de cerámica pintada a mano">
-                        <div class="card-body">
-                            <h6 class="card-title fw-bold">Juego de Jarra y Tetera</h6>
-                            <p class="card-text text-muted small">Cerámica oscura pintada a mano con motivos florales</p>
-                            <span class="badge bg-success mb-2">En stock</span>
-                            <div class="d-flex justify-content-between align-items-center mt-2">
-                                <span class="fw-bold text-dark">S/ 38</span>
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="card-title fw-bold">Juego de Jarra y Tetera</h6>
+                                <p class="card-text text-muted small">Cerámica oscura pintada a mano con motivos florales</p>
+                                <span class="badge bg-success mb-2">En stock</span>
                             </div>
-                            <a href="detalle.html" class="btn btn-outline-dark btn-sm w-100 mt-2">Ver producto &rarr;</a>
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="fw-bold text-dark">S/ 38.00</span>
+                                </div>
+                                <button type="button" class="btn btn-outline-dark btn-sm w-100 mt-2 btn-ver-relacionado">Ver producto &rarr;</button>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card h-100 border-0 shadow-sm tarjeta-relacionado"
+                         data-nombre="Plato Artesanal Pintado"
+                         data-precio="32"
+                         data-imagen="assets/Catalogo/plato_artesanal.png"
+                         data-descripcion="Plato artesanal con motivos florales y espirales pintados a mano sobre cerámica esmaltada.">
                         <img src="assets/Catalogo/plato_artesanal.png"
                              class="card-img-top bg-light"
                              style="height: 175px; width: 100%; object-fit: contain; padding: 6px;"
                              alt="Plato artesanal con diseño floral y espirales">
-                        <div class="card-body">
-                            <h6 class="card-title fw-bold">Plato Artesanal Pintado</h6>
-                            <p class="card-text text-muted small">Motivos florales y espirales sobre cerámica esmaltada</p>
-                            <span class="badge bg-success mb-2">En stock</span>
-                            <div class="d-flex justify-content-between align-items-center mt-2">
-                                <span class="fw-bold text-dark">S/ 32</span>
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="card-title fw-bold">Plato Artesanal Pintado</h6>
+                                <p class="card-text text-muted small">Motivos florales y espirales sobre cerámica esmaltada</p>
+                                <span class="badge bg-success mb-2">En stock</span>
                             </div>
-                            <a href="detalle.html" class="btn btn-outline-dark btn-sm w-100 mt-2">Ver producto &rarr;</a>
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="fw-bold text-dark">S/ 32.00</span>
+                                </div>
+                                <button type="button" class="btn btn-outline-dark btn-sm w-100 mt-2 btn-ver-relacionado">Ver producto &rarr;</button>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card h-100 border-0 shadow-sm tarjeta-relacionado"
+                         data-nombre="Azucarera con Tapa"
+                         data-precio="48"
+                         data-imagen="assets/Catalogo/vajilla_juego.png"
+                         data-descripcion="Azucarera artesanal con tapa y motivos de flores y espirales pintados a mano.">
                         <img src="assets/Catalogo/vajilla_juego.png"
                              class="card-img-top object-fit-cover"
                              style="height: 175px; object-position: center;"
                              alt="Azucarera con tapa de cerámica pintada a mano">
-                        <div class="card-body">
-                            <h6 class="card-title fw-bold">Azucarera con Tapa</h6>
-                            <p class="card-text text-muted small">Detalles florales y espirales en acabado artesanal</p>
-                            <span class="badge bg-success mb-2">En stock</span>
-                            <div class="d-flex justify-content-between align-items-center mt-2">
-                                <span class="fw-bold text-dark">S/ 48</span>
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="card-title fw-bold">Azucarera con Tapa</h6>
+                                <p class="card-text text-muted small">Detalles florales y espirales en acabado artesanal</p>
+                                <span class="badge bg-success mb-2">En stock</span>
                             </div>
-                            <a href="detalle.html" class="btn btn-outline-dark btn-sm w-100 mt-2">Ver producto &rarr;</a>
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="fw-bold text-dark">S/ 48.00</span>
+                                </div>
+                                <button type="button" class="btn btn-outline-dark btn-sm w-100 mt-2 btn-ver-relacionado">Ver producto &rarr;</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -277,6 +319,213 @@
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/main.js"></script>
+
+    <!-- Funcionalidades interactivas de detalle de producto -->
+    <script>
+        (function () {
+            let precioBase = 45;
+            let esmalteActual = "Terracota";
+            let extraEsmalte = 0;
+
+            function calcularPrecioUnitario() {
+                const selectMedida = document.getElementById("selectMedidaDetalle");
+                const selectAcabado = document.getElementById("selectAcabadoDetalle");
+                const optMedida = selectMedida?.options[selectMedida.selectedIndex];
+                const optAcabado = selectAcabado?.options[selectAcabado.selectedIndex];
+
+                const extraMedida = parseFloat(optMedida?.dataset.extra || "0") || 0;
+                const extraAcabado = parseFloat(optAcabado?.dataset.extra || "0") || 0;
+                return Math.max(1, precioBase + extraEsmalte + extraMedida + extraAcabado);
+            }
+
+            function actualizarPrecioYFicha() {
+                const unitario = calcularPrecioUnitario();
+                const spanPrecio = document.getElementById("precioProductoDetalle");
+                if (spanPrecio) {
+                    spanPrecio.textContent = `S/ ${unitario.toFixed(2)}`;
+                }
+
+                const acabadoSel = document.getElementById("selectAcabadoDetalle")?.value || "Mate natural";
+                const fichaAcabado = document.getElementById("detalleAcabadoFicha");
+                if (fichaAcabado) {
+                    fichaAcabado.textContent = acabadoSel;
+                }
+            }
+
+            function actualizarContadorPedido() {
+                const span = document.getElementById("contadorPedidoDetalle");
+                if (!span) return;
+                try {
+                    const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    const total = Array.isArray(pedido)
+                        ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
+                        : 0;
+                    span.textContent = String(total);
+                } catch (e) {
+                    span.textContent = "0";
+                }
+            }
+
+            function cargarProductoSeleccionado() {
+                try {
+                    const guardado = localStorage.getItem("producto_seleccionado_detalle");
+                    if (!guardado) return;
+                    const prod = JSON.parse(guardado);
+                    if (!prod || !prod.nombre) return;
+
+                    document.getElementById("tituloProductoDetalle").textContent = prod.nombre;
+                    document.getElementById("breadcrumbProductoActual").textContent = prod.nombre;
+
+                    if (prod.descripcion) {
+                        document.getElementById("descripcionProductoDetalle").textContent = prod.descripcion;
+                    }
+
+                    const numPrecio = parseFloat(prod.precio);
+                    if (!Number.isNaN(numPrecio) && numPrecio > 0) {
+                        precioBase = numPrecio;
+                    }
+
+                    if (prod.imagen) {
+                        const imgPrincipal = document.getElementById("imagenPrincipalDetalle");
+                        if (imgPrincipal) {
+                            imgPrincipal.src = prod.imagen;
+                            imgPrincipal.alt = prod.nombre;
+                        }
+                    }
+                } catch (e) {
+                    // Mantiene valores por defecto si no hay datos previos
+                }
+            }
+
+            function configurarGaleria() {
+                const principal = document.getElementById("imagenPrincipalDetalle");
+                const minis = document.querySelectorAll(".miniatura-galeria");
+                if (!principal || minis.length === 0) return;
+
+                minis.forEach((mini) => {
+                    mini.addEventListener("click", function () {
+                        principal.src = mini.getAttribute("src");
+                        minis.forEach((m) => {
+                            m.classList.remove("border-warning", "border-2");
+                        });
+                        mini.classList.add("border-warning", "border-2");
+                    });
+                });
+            }
+
+            function configurarEsmaltesYSelectores() {
+                const botonesEsmalte = document.querySelectorAll(".swatch-esmalte");
+                const textoEsmalte = document.getElementById("textoEsmalteSeleccionado");
+
+                botonesEsmalte.forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        botonesEsmalte.forEach((b) => b.classList.remove("activo"));
+                        btn.classList.add("activo");
+                        esmalteActual = btn.dataset.esmalte || "Terracota";
+                        extraEsmalte = parseFloat(btn.dataset.extra || "0") || 0;
+                        if (textoEsmalte) textoEsmalte.textContent = esmalteActual;
+                        actualizarPrecioYFicha();
+                    });
+                });
+
+                document.getElementById("selectMedidaDetalle")?.addEventListener("change", actualizarPrecioYFicha);
+                document.getElementById("selectAcabadoDetalle")?.addEventListener("change", actualizarPrecioYFicha);
+            }
+
+            function configurarBotonAnadir() {
+                const btnAnadir = document.getElementById("btnAnadirPedidoDetalle");
+                const inputCant = document.getElementById("inputCantidadDetalle");
+                const alerta = document.getElementById("alertaDetalle");
+
+                btnAnadir?.addEventListener("click", function () {
+                    const cantidad = Math.max(1, parseInt(inputCant?.value || "1", 10) || 1);
+                    if (inputCant) inputCant.value = String(cantidad);
+
+                    const nombre = (document.getElementById("tituloProductoDetalle")?.textContent || "Pieza artesanal").trim();
+                    const medida = document.getElementById("selectMedidaDetalle")?.value || "26 cm (Estándar)";
+                    const acabado = document.getElementById("selectAcabadoDetalle")?.value || "Mate natural";
+                    const imagen = document.getElementById("imagenPrincipalDetalle")?.getAttribute("src") || "";
+                    const unitario = calcularPrecioUnitario();
+
+                    const varianteClave = `${nombre} (${esmalteActual}, ${medida}, ${acabado})`;
+
+                    let pedido = [];
+                    try {
+                        pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                        if (!Array.isArray(pedido)) pedido = [];
+                    } catch (e) {
+                        pedido = [];
+                    }
+
+                    const existente = pedido.find((item) => item.nombre === varianteClave);
+                    if (existente) {
+                        existente.cantidad = (parseInt(existente.cantidad, 10) || 0) + cantidad;
+                    } else {
+                        pedido.push({
+                            nombre: varianteClave,
+                            precio: unitario,
+                            cantidad: cantidad,
+                            imagen: imagen
+                        });
+                    }
+
+                    localStorage.setItem("pedido_colores_creaciones", JSON.stringify(pedido));
+                    actualizarContadorPedido();
+
+                    if (alerta) {
+                        alerta.innerHTML = `
+                            <div class="alert alert-success alert-dismissible fade show py-2 px-3 small mb-4" role="alert">
+                                Se añadieron <strong>${cantidad}</strong> unidad(es) de <strong>${varianteClave}</strong> al pedido.
+                                <a href="resumen.html" class="alert-link ms-1">Ver resumen de pedido &rarr;</a>
+                                <button type="button" class="btn-close btn-sm p-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            function configurarRelacionadosYBuscador() {
+                document.querySelectorAll(".btn-ver-relacionado").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        const card = btn.closest(".tarjeta-relacionado");
+                        if (!card) return;
+                        const seleccionado = {
+                            nombre: card.dataset.nombre || "Pieza artesanal",
+                            precio: parseFloat(card.dataset.precio || "45") || 45,
+                            imagen: card.dataset.imagen || "assets/muestra.jpeg",
+                            descripcion: card.dataset.descripcion || ""
+                        };
+                        localStorage.setItem("producto_seleccionado_detalle", JSON.stringify(seleccionado));
+                        cargarProductoSeleccionado();
+                        actualizarPrecioYFicha();
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+                });
+
+                const buscador = document.getElementById("buscadorDetalle");
+                buscador?.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        const consulta = encodeURIComponent(buscador.value.trim());
+                        window.location.href = consulta ? `catalogo.html?q=${consulta}` : "catalogo.html";
+                    }
+                });
+            }
+
+            window.addEventListener("load", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+                cargarProductoSeleccionado();
+                configurarGaleria();
+                configurarEsmaltesYSelectores();
+                actualizarPrecioYFicha();
+                configurarBotonAnadir();
+                configurarRelacionadosYBuscador();
+                actualizarContadorPedido();
+            });
+        })();
+    </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>
 </html>

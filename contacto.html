@@ -29,6 +29,8 @@
         
         .extra-small { font-size: 0.75rem; }
         .card-contact { border-radius: 8px; border: 1px solid #e0e0e0; }
+        .hito-historia { cursor: pointer; transition: all 0.2s ease; border-radius: 0.375rem; }
+        .hito-historia:hover, .hito-historia.activo { background-color: rgba(255, 255, 255, 0.45); }
     </style>
     <link rel="stylesheet" href="css/accesibilidad.css">
 </head>
@@ -64,7 +66,7 @@
 
             <!-- Carrito / Acciones -->
             <div>
-                <a href="resumen.html" class="btn btn-outline-secondary btn-sm me-2">🛒 Mi pedido (0)</a>
+                <a href="resumen.html" class="btn btn-outline-secondary btn-sm me-2">🛒 Mi pedido (<span id="contadorPedidoContacto">0</span>)</a>
             </div>
         </div>
 
@@ -121,17 +123,26 @@
             </div>
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h6 class="fw-bold text-dark mb-1">El origen</h6>
-                    <p class="text-dark small mb-0">Nuestra propuesta nació de la búsqueda de piezas artesanales con personalidad propia.</p>
+                    <div class="hito-historia activo p-2" data-hito="origen">
+                        <h6 class="fw-bold text-dark mb-1">El origen</h6>
+                        <p class="text-dark small mb-0">Nuestra propuesta nació de la búsqueda de piezas artesanales con personalidad propia.</p>
+                    </div>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="fw-bold text-dark mb-1">La trayectoria</h6>
-                    <p class="text-dark small mb-0">Evolución, perfeccionamiento del taller y proyectos destacados por completar.</p>
+                    <div class="hito-historia p-2" data-hito="trayectoria">
+                        <h6 class="fw-bold text-dark mb-1">La trayectoria</h6>
+                        <p class="text-dark small mb-0">Evolución, perfeccionamiento del taller y proyectos destacados por completar.</p>
+                    </div>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="fw-bold text-dark mb-1">Los logros</h6>
-                    <p class="text-dark small mb-0">Miles de piezas acompañando momentos especiales en hogares e iniciativas gastronómicas.</p>
+                    <div class="hito-historia p-2" data-hito="logros">
+                        <h6 class="fw-bold text-dark mb-1">Los logros</h6>
+                        <p class="text-dark small mb-0">Miles de piezas acompañando momentos especiales en hogares e iniciativas gastronómicas.</p>
+                    </div>
                 </div>
+            </div>
+            <div id="detalleHitoHistoria" class="mt-3 p-2 bg-white bg-opacity-75 rounded small text-dark">
+                <strong>El origen:</strong> El oficio comenzó trabajando arcillas locales y esmaltes hechos a mano para crear objetos cotidianos cálidos y duraderos.
             </div>
         </div>
 
@@ -243,7 +254,8 @@
                         <h5 class="fw-bold text-dark mb-0" data-empresa="direccion">Av. Héroes del Cenepa #1559, Cajamarca - Perú</h5>
                     </div>
                     <p class="text-dark small mb-3">Taller <span data-empresa="razon">Marino Lulayco - Cerámica Utilitaria</span> · <span data-empresa="artesano">Marino Lulayco Dilas · Ceramista - Artesano</span>. Coordina tu visita antes de acudir.</p>
-                    <a href="https://www.google.com/maps/search/?api=1&query=Av.+H%C3%A9roes+del+Cenepa+%231559%2C+Cajamarca+-+Per%C3%BA"
+                    <a id="link-ubicacion-horarios"
+                       href="https://www.google.com/maps/search/?api=1&query=Av.+H%C3%A9roes+del+Cenepa+%231559%2C+Cajamarca+-+Per%C3%BA"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="text-dark fw-bold extra-small text-decoration-none">
@@ -269,39 +281,39 @@
                     <h4 class="fw-bold text-dark mb-1">Cuéntanos qué tienes en mente.</h4>
                     <p class="text-muted extra-small mb-4">Pero cuéntanos sobre nuestras políticas o manda tu visión. * Campos obligatorios.</p>
 
-                    <form id="formulario-contacto">
+                    <form id="formulario-contacto" novalidate>
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label extra-small fw-bold">Nombre y apellidos *</label>
+                                <label for="input-nombre-contacto" class="form-label extra-small fw-bold">Nombre y apellidos *</label>
                                 <input id="input-nombre-contacto" type="text" class="form-control form-control-sm bg-white" placeholder="Tu nombre" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label extra-small fw-bold">Correo electrónico *</label>
+                                <label for="input-correo" class="form-label extra-small fw-bold">Correo electrónico *</label>
                                 <input id="input-correo" type="email" class="form-control form-control-sm bg-white" placeholder="lulaycodilas@yahoo.com" required>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label extra-small fw-bold">¿Sobre qué respuesta buscas? *</label>
+                            <label for="select-asunto-contacto" class="form-label extra-small fw-bold">¿Sobre qué respuesta buscas? *</label>
                             <select id="select-asunto-contacto" class="form-select form-select-sm bg-white">
-                                <option selected>Pedidos de vajillas</option>
-                                <option value="1">Personalización a medida</option>
-                                <option value="2">Talleres y experiencias</option>
-                                <option value="3">Ventas al por mayor / Restaurantes</option>
+                                <option value="Pedidos de vajillas" selected>Pedidos de vajillas</option>
+                                <option value="Personalización a medida">Personalización a medida</option>
+                                <option value="Talleres y experiencias">Talleres y experiencias</option>
+                                <option value="Ventas al por mayor / Restaurantes">Ventas al por mayor / Restaurantes</option>
                             </select>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label extra-small fw-bold">WhatsApp (opcional)</label>
+                            <label for="input-telefono" class="form-label extra-small fw-bold">WhatsApp (opcional)</label>
                             <input id="input-telefono" type="tel" class="form-control form-control-sm bg-white" placeholder="+51 959 469 543">
                         </div>
 
                         <div class="mb-4">
-                            <label class="form-label extra-small fw-bold">Tu mensaje *</label>
+                            <label for="input-mensaje-contacto" class="form-label extra-small fw-bold">Tu mensaje *</label>
                             <textarea id="input-mensaje-contacto" class="form-control form-control-sm bg-white" rows="4" placeholder="Cuéntanos el detalle de tu consulta o propuesta personalizada..." required></textarea>
                         </div>
 
-                        <div id="mensaje-envio-contacto"></div>
+                        <div id="mensaje-envio-contacto" class="mb-3"></div>
 
                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                             <span class="text-muted extra-small">Protegemos tus datos conforme a nuestra política de privacidad.</span>
@@ -367,4 +379,152 @@
     </footer>
 
     <!-- Bootstrap 5 JS Bundle -->
-    <script src="
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script principal de lógica compartida -->
+    <script src="js/main.js"></script>
+
+    <!-- Funcionalidades interactivas para nosotros y contacto -->
+    <script>
+        (function () {
+            const DETALLES_HITOS = {
+                origen: "<strong>El origen:</strong> El oficio comenzó trabajando arcillas locales y esmaltes hechos a mano para crear objetos cotidianos cálidos y duraderos.",
+                trayectoria: "<strong>La trayectoria:</strong> Hemos perfeccionado técnicas de modelado, decoración floral y quema para atender tanto pedidos personales como proyectos gastronómicos.",
+                logros: "<strong>Los logros:</strong> Cada pieza entregada lleva el sello artesanal del taller y acompaña mesas, celebraciones y espacios vivenciales."
+            };
+
+            function actualizarContadorPedido() {
+                const span = document.getElementById("contadorPedidoContacto");
+                if (!span) return;
+                try {
+                    const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    const total = Array.isArray(pedido)
+                        ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
+                        : 0;
+                    span.textContent = String(total);
+                } catch (e) {
+                    span.textContent = "0";
+                }
+            }
+
+            function sincronizarEnlacesContacto() {
+                const empresa = typeof obtenerDatosEmpresa === "function" ? obtenerDatosEmpresa() : null;
+                if (!empresa) return;
+
+                const telLimpio = String(empresa.telefono || "51959469543").replace(/\D/g, "") || "51959469543";
+                const correoEmp = empresa.correo || "lulaycodilas@yahoo.com";
+                const dirEmp = empresa.direccion || "Av. Héroes del Cenepa #1559, Cajamarca - Perú";
+
+                const linkWa = document.getElementById("link-whatsapp");
+                if (linkWa) {
+                    const texto = encodeURIComponent(`Hola ${empresa.nombreComercial || "Colores & Creaciones"}, quisiera consultar sobre sus piezas de cerámica.`);
+                    linkWa.href = `https://wa.me/${telLimpio}?text=${texto}`;
+                }
+
+                const linkCorreo = document.getElementById("link-correo");
+                if (linkCorreo) {
+                    const asunto = encodeURIComponent(`Consulta - ${empresa.nombreComercial || "Colores & Creaciones"}`);
+                    linkCorreo.href = `mailto:${correoEmp}?subject=${asunto}`;
+                }
+
+                const queryMapa = encodeURIComponent(dirEmp);
+                const urlMapa = `https://www.google.com/maps/search/?api=1&query=${queryMapa}`;
+                const linkSede = document.getElementById("link-sede");
+                const linkUbicacion = document.getElementById("link-ubicacion-horarios");
+                if (linkSede) linkSede.href = urlMapa;
+                if (linkUbicacion) linkUbicacion.href = urlMapa;
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                sincronizarEnlacesContacto();
+                actualizarContadorPedido();
+
+                document.querySelectorAll(".hito-historia").forEach((hito) => {
+                    hito.addEventListener("click", function () {
+                        document.querySelectorAll(".hito-historia").forEach((h) => h.classList.remove("activo"));
+                        hito.classList.add("activo");
+                        const clave = hito.dataset.hito || "origen";
+                        const box = document.getElementById("detalleHitoHistoria");
+                        if (box && DETALLES_HITOS[clave]) {
+                            box.innerHTML = DETALLES_HITOS[clave];
+                        }
+                    });
+                });
+
+                const form = document.getElementById("formulario-contacto");
+                const mensajeBox = document.getElementById("mensaje-envio-contacto");
+
+                form?.addEventListener("submit", function (e) {
+                    e.preventDefault();
+
+                    const nombre = (document.getElementById("input-nombre-contacto")?.value || "").trim();
+                    const correo = (document.getElementById("input-correo")?.value || "").trim();
+                    const asunto = document.getElementById("select-asunto-contacto")?.value || "Pedidos de vajillas";
+                    const telefono = (document.getElementById("input-telefono")?.value || "").trim();
+                    const mensaje = (document.getElementById("input-mensaje-contacto")?.value || "").trim();
+
+                    if (!nombre || !correo || !mensaje) {
+                        if (mensajeBox) {
+                            mensajeBox.innerHTML = `
+                                <div class="alert alert-danger py-2 px-3 extra-small mb-0">
+                                    Por favor, completa tu nombre, correo electrónico y mensaje (*).
+                                </div>
+                            `;
+                        }
+                        return;
+                    }
+
+                    const codigoConsulta = `CON-${Date.now().toString().slice(-6)}`;
+                    const registro = {
+                        codigo: codigoConsulta,
+                        nombre,
+                        correo,
+                        asunto,
+                        telefono,
+                        mensaje,
+                        fecha: new Date().toLocaleString("es-PE")
+                    };
+
+                    let consultas = [];
+                    try {
+                        consultas = JSON.parse(localStorage.getItem("mensajes_contacto_colores_creaciones") || "[]");
+                        if (!Array.isArray(consultas)) consultas = [];
+                    } catch (err) {
+                        consultas = [];
+                    }
+
+                    consultas.push(registro);
+                    localStorage.setItem("mensajes_contacto_colores_creaciones", JSON.stringify(consultas));
+
+                    const empresa = typeof obtenerDatosEmpresa === "function" ? obtenerDatosEmpresa() : null;
+                    const telLimpio = String(empresa?.telefono || "51959469543").replace(/\D/g, "") || "51959469543";
+                    const correoEmp = empresa?.correo || "lulaycodilas@yahoo.com";
+
+                    const waUrl = `https://wa.me/${telLimpio}?text=${encodeURIComponent(`Hola, soy ${nombre}. Consulta sobre ${asunto}: ${mensaje}`)}`;
+                    const mailUrl = `mailto:${correoEmp}?subject=${encodeURIComponent(`${asunto} (${codigoConsulta}) - ${nombre}`)}&body=${encodeURIComponent(`${mensaje}\n\nContacto: ${nombre} (${correo}${telefono ? " / " + telefono : ""})`)}`;
+
+                    if (mensajeBox) {
+                        mensajeBox.innerHTML = `
+                            <div class="alert alert-success py-2 px-3 extra-small mb-0">
+                                <strong>¡Mensaje registrado! (Folio #${codigoConsulta})</strong><br>
+                                Gracias, <strong>${nombre}</strong>. Guardamos tu consulta sobre <strong>${asunto}</strong>.<br>
+                                <div class="d-flex flex-wrap gap-3 mt-1">
+                                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="alert-link">Enviar también por WhatsApp &rarr;</a>
+                                    <a href="${mailUrl}" class="alert-link">Abrir en correo &rarr;</a>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    form.reset();
+                });
+            });
+        })();
+    </script>
+    <script src="js/accesibilidad-compartida.js"></script>
+</body>
+</html>

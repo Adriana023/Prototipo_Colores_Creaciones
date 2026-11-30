@@ -22,9 +22,9 @@
         .btn-custom-orange:hover { background-color: #c85a1b; color: white; }
         
         /* Estilos específicos para los pasos y selector de colores */
-        .step-pill { font-size: 0.85rem; font-weight: 600; padding: 6px 14px; border-radius: 20px; }
-        .color-swatch { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: inline-block; border: 2px solid transparent; }
-        .color-swatch.active { border-color: #0d233a; transform: scale(1.1); }
+        .step-pill { font-size: 0.85rem; font-weight: 600; padding: 6px 14px; border-radius: 20px; cursor: pointer; border: none; transition: all 0.15s ease; }
+        .color-swatch { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: inline-block; border: 2px solid transparent; transition: transform 0.15s ease; }
+        .color-swatch.active { border-color: #0d233a; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0d233a; transform: scale(1.1); }
         
         .extra-small { font-size: 0.75rem; }
     </style>
@@ -62,7 +62,7 @@
 
             <!-- Carrito / Acciones -->
             <div>
-                <a href="resumen.html" class="btn btn-outline-secondary btn-sm me-2">🛒 Mi pedido (0)</a>
+                <a id="btnHeaderPedidoPersonalizar" href="resumen.html" class="btn btn-outline-secondary btn-sm me-2">🛒 Mi pedido (<span id="contadorPedidoPersonalizar">0</span>)</a>
             </div>
         </div>
 
@@ -88,11 +88,13 @@
         <p class="text-muted">Elige cada detalle, desde el formato hasta los esmaltes, para crear tus piezas artesanales a medida.</p>
 
         <!-- Barra de Progreso / Pasos -->
-        <div class="d-flex justify-content-between border-bottom pb-3 mb-4 text-center">
-            <span class="step-pill bg-dark text-white">1. Configura la pieza</span>
-            <span class="step-pill bg-light text-muted">2. Revisa el pedido</span>
-            <span class="step-pill bg-light text-muted">3. Envío y entrega</span>
+        <div id="barraPasosPersonalizar" class="d-flex justify-content-between flex-wrap gap-2 border-bottom pb-3 mb-4 text-center">
+            <button type="button" class="step-pill bg-dark text-white" data-paso="1">1. Configura la pieza</button>
+            <button type="button" class="step-pill bg-light text-muted" data-paso="2">2. Revisa el pedido</button>
+            <a href="envio.html" class="step-pill bg-light text-muted text-decoration-none" data-paso="3">3. Envío y entrega</a>
         </div>
+
+        <div id="avisoPersonalizar"></div>
 
         <div class="row g-4">
             <!-- Formulario de Configuración paso a paso (Columna Izquierda) -->
@@ -100,10 +102,10 @@
                 <!-- Paso 1 -->
                 <div class="mb-4">
                     <h6 class="fw-bold text-dark">1. Elige la pieza</h6>
-                    <div class="btn-group w-100" role="group">
-                        <button type="button" class="btn btn-dark btn-sm">Plato</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm">Tazón</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm">Taza</button>
+                    <div id="grupoPiezasPersonalizar" class="btn-group w-100" role="group" aria-label="Seleccionar tipo de pieza">
+                        <button type="button" class="btn btn-dark btn-sm btn-pieza" data-pieza="Plato" data-precio-base="55">Plato</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-pieza" data-pieza="Tazón" data-precio-base="48">Tazón</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-pieza" data-pieza="Taza" data-precio-base="38">Taza</button>
                     </div>
                 </div>
 
@@ -111,17 +113,17 @@
                 <div class="mb-4">
                     <h6 class="fw-bold text-dark">2. Define la forma</h6>
                     <div class="mb-2">
-                        <label class="form-label small text-muted">Forma</label>
-                        <select class="form-select form-select-sm">
-                            <option selected>Redonda</option>
-                            <option value="1">Ovalada</option>
+                        <label for="selectFormaPersonalizar" class="form-label small text-muted">Forma</label>
+                        <select id="selectFormaPersonalizar" class="form-select form-select-sm">
+                            <option value="Redonda" data-extra="0" selected>Redonda</option>
+                            <option value="Ovalada" data-extra="4">Ovalada</option>
                         </select>
                     </div>
                     <div>
-                        <label class="form-label small text-muted">Tamaño</label>
-                        <select class="form-select form-select-sm">
-                            <option selected>26 cm</option>
-                            <option value="1">22 cm</option>
+                        <label for="selectTamanoPersonalizar" class="form-label small text-muted">Tamaño</label>
+                        <select id="selectTamanoPersonalizar" class="form-select form-select-sm">
+                            <option value="26 cm" data-extra="0" selected>26 cm</option>
+                            <option value="22 cm" data-extra="-4">22 cm</option>
                         </select>
                     </div>
                 </div>
@@ -129,15 +131,15 @@
                 <!-- Paso 3 -->
                 <div class="mb-4">
                     <h6 class="fw-bold text-dark">3. Selecciona color de esmalte</h6>
-                    <div class="d-flex gap-2 mb-2">
-                        <span class="color-swatch bg-danger" title="Terracota"></span>
-                        <span class="color-swatch bg-primary active" title="Azul Cobalto"></span>
-                        <span class="color-swatch bg-warning" title="Blanco Crema"></span>
+                    <div id="grupoEsmaltesPersonalizar" class="d-flex gap-2 mb-2">
+                        <button type="button" class="color-swatch bg-danger p-0" data-esmalte="Terracota" data-extra="0" title="Terracota" aria-label="Esmalte Terracota"></button>
+                        <button type="button" class="color-swatch bg-primary active p-0" data-esmalte="Azul Cobalto" data-extra="0" title="Azul Cobalto" aria-label="Esmalte Azul Cobalto"></button>
+                        <button type="button" class="color-swatch bg-warning p-0" data-esmalte="Blanco Crema" data-extra="2" title="Blanco Crema" aria-label="Esmalte Blanco Crema"></button>
                     </div>
-                    <label class="form-label small text-muted">Acabado</label>
-                    <select class="form-select form-select-sm">
-                        <option selected>Mate</option>
-                        <option value="1">Brillante</option>
+                    <label for="selectAcabadoPersonalizar" class="form-label small text-muted">Acabado</label>
+                    <select id="selectAcabadoPersonalizar" class="form-select form-select-sm">
+                        <option value="Mate" data-ficha="Mate natural" data-extra="0" selected>Mate</option>
+                        <option value="Brillante" data-ficha="Brillo suave" data-extra="3">Brillante</option>
                     </select>
                 </div>
 
@@ -146,12 +148,12 @@
                     <h6 class="fw-bold text-dark">4. ¿Cuántas buscas?</h6>
                     <div class="row g-2">
                         <div class="col-6">
-                            <label class="form-label small text-muted">Cantidad</label>
-                            <input type="number" class="form-control form-control-sm text-center" value="1" min="1">
+                            <label for="inputCantidadPersonalizar" class="form-label small text-muted">Cantidad</label>
+                            <input id="inputCantidadPersonalizar" type="number" class="form-control form-control-sm text-center" value="1" min="1" max="200">
                         </div>
                         <div class="col-6">
-                            <label class="form-label small text-muted">Uso previsto</label>
-                            <input type="text" class="form-control form-control-sm" placeholder="Uso personal">
+                            <label for="inputUsoPersonalizar" class="form-label small text-muted">Uso previsto</label>
+                            <input id="inputUsoPersonalizar" type="text" class="form-control form-control-sm" placeholder="Uso personal">
                         </div>
                     </div>
                 </div>
@@ -161,12 +163,13 @@
             <div class="col-lg-4">
                 <div class="bg-custom-yellow p-3 rounded shadow-sm mb-3 text-center">
                     <span class="badge bg-dark mb-2">VISTA PREVIA EN TIEMPO REAL</span>
-                    <img src="assets/personalizaciones.png"
+                    <img id="imagenVistaPreviaPersonalizar"
+                         src="assets/personalizaciones.png"
                          alt="Marino Lulayco pintando a mano con pincel una pieza de cerámica personalizada"
                          class="img-fluid rounded shadow-sm mb-2 w-100"
                          style="max-height: 240px; object-fit: contain;"
                          onerror="this.onerror=null; this.src='assets/Catalogo/personalizaciones.png';">
-                    <p class="small text-muted mb-0">Esmalte Azul Cobalto acabado Mate sobre plato redondo de 26 cm.</p>
+                    <p id="textoVistaPreviaPersonalizar" class="small text-muted mb-0">Esmalte Azul Cobalto acabado Mate sobre plato redondo de 26 cm.</p>
                 </div>
 
                 <!-- Ficha técnica borrador -->
@@ -174,15 +177,19 @@
                     <h6 class="fw-bold small mb-2">Ficha técnica borrador personalizada</h6>
                     <div class="d-flex justify-content-between small border-bottom py-1">
                         <span class="text-muted">Tipo y medida:</span>
-                        <strong>Plato 26 cm</strong>
+                        <strong id="fichaTipoMedida">Plato 26 cm</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small border-bottom py-1">
+                        <span class="text-muted">Forma y uso:</span>
+                        <strong id="fichaFormaUso">Redonda · Uso personal</strong>
                     </div>
                     <div class="d-flex justify-content-between small border-bottom py-1">
                         <span class="text-muted">Color de esmalte:</span>
-                        <strong>Azul Cobalto</strong>
+                        <strong id="fichaEsmalte">Azul Cobalto</strong>
                     </div>
                     <div class="d-flex justify-content-between small border-bottom py-1">
                         <span class="text-muted">Acabado:</span>
-                        <strong>Mate natural</strong>
+                        <strong id="fichaAcabado">Mate natural</strong>
                     </div>
                     <div class="d-flex justify-content-between small py-1">
                         <span class="text-muted">Tiempo estimado:</span>
@@ -192,38 +199,43 @@
             </div>
 
             <!-- Resumen y Formulario de Pedido (Columna Derecha Naranja) -->
-            <div class="col-lg-4">
+            <div id="columnaResumenPersonalizar" class="col-lg-4">
                 <div class="bg-custom-orange text-white p-4 rounded shadow-sm">
                     <span class="badge bg-white text-dark mb-2">RESUMEN DEL PEDIDO</span>
                     <h4 class="fw-bold mb-1">Tu elección personal</h4>
                     <p class="small opacity-75 mb-3">Pieza personalizada elaborada bajo demanda artesanal.</p>
 
                     <div class="border-top border-white border-opacity-25 py-2 mb-3">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-baseline">
                             <span>Precio por unidad:</span>
-                            <h4 class="fw-bold mb-0">S/ 55.00</h4>
+                            <h4 id="precioUnitarioPersonalizar" class="fw-bold mb-0">S/ 55.00</h4>
                         </div>
-                        <small class="opacity-75">Incluye moldeado y horneado especial.</small>
+                        <div class="d-flex justify-content-between small mt-1">
+                            <span class="opacity-90">Total (<span id="cantidadResumenPersonalizar">1</span> und.):</span>
+                            <strong id="precioTotalPersonalizar">S/ 55.00</strong>
+                        </div>
+                        <small class="opacity-75 d-block mt-1">Incluye moldeado y horneado especial.</small>
                     </div>
 
-                    <form>
+                    <form id="formPersonalizacion">
                         <div class="mb-2">
-                            <label class="form-label small fw-semibold">Contacto</label>
-                            <input type="email" class="form-control form-control-sm" placeholder="correo@ejemplo.com" required>
+                            <label for="inputContactoPersonalizar" class="form-label small fw-semibold">Contacto *</label>
+                            <input id="inputContactoPersonalizar" type="email" class="form-control form-control-sm" placeholder="correo@ejemplo.com" required>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label small fw-semibold">Nombre y Apellidos</label>
-                            <input type="text" class="form-control form-control-sm" placeholder="Tu nombre" required>
+                            <label for="inputNombrePersonalizar" class="form-label small fw-semibold">Nombre y Apellidos *</label>
+                            <input id="inputNombrePersonalizar" type="text" class="form-control form-control-sm" placeholder="Tu nombre" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Notas de personalización</label>
-                            <textarea class="form-control form-control-sm" rows="2" placeholder="Detalles de grabado o entrega..."></textarea>
+                            <label for="inputNotasPersonalizar" class="form-label small fw-semibold">Notas de personalización</label>
+                            <textarea id="inputNotasPersonalizar" class="form-control form-control-sm" rows="2" placeholder="Detalles de grabado o entrega..."></textarea>
                         </div>
 
-                        <a href="resumen.html" class="btn btn-success w-100 fw-bold py-2 mb-2">Añadir a mi pedido &rarr;</a>
+                        <button id="btnAnadirPersonalizacion" type="submit" class="btn btn-success w-100 fw-bold py-2 mb-2">Añadir a mi pedido &rarr;</button>
+                        <a href="resumen.html" class="btn btn-light text-dark btn-sm w-100 fw-semibold">Ver resumen y continuar</a>
                     </form>
                     
-                    <p class="small opacity-75 text-center mb-0" style="font-size: 0.75rem;">
+                    <p class="small opacity-75 text-center mt-2 mb-0" style="font-size: 0.75rem;">
                         ✔ Producción bajo demanda artesanal en Perú.
                     </p>
                 </div>
@@ -309,12 +321,217 @@
 
     <!-- Script principal de lógica compartida -->
     <script src="js/main.js"></script>
+
+    <!-- Funcionalidades interactivas completas para personalización -->
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof aplicarDatosEmpresa === "function") {
-                aplicarDatosEmpresa();
+        (function () {
+            let piezaActual = "Plato";
+            let precioBasePieza = 55;
+            let esmalteActual = "Azul Cobalto";
+            let extraEsmalte = 0;
+
+            function actualizarPasoActivo(numPaso) {
+                document.querySelectorAll("#barraPasosPersonalizar button.step-pill").forEach((btn) => {
+                    const activo = parseInt(btn.dataset.paso || "1", 10) === numPaso;
+                    btn.classList.toggle("bg-dark", activo);
+                    btn.classList.toggle("text-white", activo);
+                    btn.classList.toggle("bg-light", !activo);
+                    btn.classList.toggle("text-muted", !activo);
+                });
             }
-        });
+
+            function obtenerConfiguracion() {
+                const selForma = document.getElementById("selectFormaPersonalizar");
+                const selTamano = document.getElementById("selectTamanoPersonalizar");
+                const selAcabado = document.getElementById("selectAcabadoPersonalizar");
+                const inpCant = document.getElementById("inputCantidadPersonalizar");
+                const inpUso = document.getElementById("inputUsoPersonalizar");
+
+                const optForma = selForma?.options[selForma.selectedIndex];
+                const optTamano = selTamano?.options[selTamano.selectedIndex];
+                const optAcabado = selAcabado?.options[selAcabado.selectedIndex];
+
+                const forma = optForma?.value || "Redonda";
+                const extraForma = parseFloat(optForma?.dataset.extra || "0") || 0;
+
+                const tamano = optTamano?.value || "26 cm";
+                const extraTamano = parseFloat(optTamano?.dataset.extra || "0") || 0;
+
+                const acabado = optAcabado?.value || "Mate";
+                const acabadoFicha = optAcabado?.dataset.ficha || "Mate natural";
+                const extraAcabado = parseFloat(optAcabado?.dataset.extra || "0") || 0;
+
+                const cantidad = Math.max(1, parseInt(inpCant?.value || "1", 10) || 1);
+                if (inpCant && String(cantidad) !== inpCant.value) {
+                    inpCant.value = String(cantidad);
+                }
+
+                const uso = (inpUso?.value || "").trim() || "Uso personal";
+                const unitario = Math.max(1, precioBasePieza + extraForma + extraTamano + extraEsmalte + extraAcabado);
+                const total = unitario * cantidad;
+
+                return {
+                    pieza: piezaActual,
+                    forma,
+                    tamano,
+                    esmalte: esmalteActual,
+                    acabado,
+                    acabadoFicha,
+                    cantidad,
+                    uso,
+                    unitario,
+                    total
+                };
+            }
+
+            function actualizarVistaPreviaYPrecios() {
+                const cfg = obtenerConfiguracion();
+
+                const textoVista = document.getElementById("textoVistaPreviaPersonalizar");
+                if (textoVista) {
+                    textoVista.textContent = `Esmalte ${cfg.esmalte} acabado ${cfg.acabado} sobre ${cfg.pieza.toLowerCase()} ${cfg.forma.toLowerCase()} de ${cfg.tamano}.`;
+                }
+
+                const fichaTipo = document.getElementById("fichaTipoMedida");
+                const fichaForma = document.getElementById("fichaFormaUso");
+                const fichaEsmalte = document.getElementById("fichaEsmalte");
+                const fichaAcabado = document.getElementById("fichaAcabado");
+
+                if (fichaTipo) fichaTipo.textContent = `${cfg.pieza} ${cfg.tamano}`;
+                if (fichaForma) fichaForma.textContent = `${cfg.forma} · ${cfg.uso}`;
+                if (fichaEsmalte) fichaEsmalte.textContent = cfg.esmalte;
+                if (fichaAcabado) fichaAcabado.textContent = cfg.acabadoFicha;
+
+                const precioUnitEl = document.getElementById("precioUnitarioPersonalizar");
+                const precioTotalEl = document.getElementById("precioTotalPersonalizar");
+                const cantResEl = document.getElementById("cantidadResumenPersonalizar");
+
+                if (precioUnitEl) precioUnitEl.textContent = `S/ ${cfg.unitario.toFixed(2)}`;
+                if (precioTotalEl) precioTotalEl.textContent = `S/ ${cfg.total.toFixed(2)}`;
+                if (cantResEl) cantResEl.textContent = String(cfg.cantidad);
+            }
+
+            function actualizarContadorPedido() {
+                const span = document.getElementById("contadorPedidoPersonalizar");
+                if (!span) return;
+                try {
+                    const pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                    const total = Array.isArray(pedido)
+                        ? pedido.reduce((acc, item) => acc + (parseInt(item.cantidad, 10) || 1), 0)
+                        : 0;
+                    span.textContent = String(total);
+                } catch (e) {
+                    span.textContent = "0";
+                }
+            }
+
+            window.addEventListener("load", function () {
+                if (typeof aplicarDatosEmpresa === "function") {
+                    aplicarDatosEmpresa();
+                }
+
+                actualizarContadorPedido();
+                actualizarVistaPreviaYPrecios();
+
+                document.querySelectorAll("#grupoPiezasPersonalizar .btn-pieza").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        piezaActual = btn.dataset.pieza || "Plato";
+                        precioBasePieza = parseFloat(btn.dataset.precioBase || "55") || 55;
+                        document.querySelectorAll("#grupoPiezasPersonalizar .btn-pieza").forEach((b) => {
+                            const activa = b === btn;
+                            b.classList.toggle("btn-dark", activa);
+                            b.classList.toggle("btn-outline-secondary", !activa);
+                        });
+                        actualizarPasoActivo(1);
+                        actualizarVistaPreviaYPrecios();
+                    });
+                });
+
+                document.querySelectorAll("#grupoEsmaltesPersonalizar .color-swatch").forEach((swatch) => {
+                    swatch.addEventListener("click", function () {
+                        esmalteActual = swatch.dataset.esmalte || "Azul Cobalto";
+                        extraEsmalte = parseFloat(swatch.dataset.extra || "0") || 0;
+                        document.querySelectorAll("#grupoEsmaltesPersonalizar .color-swatch").forEach((s) => {
+                            s.classList.toggle("active", s === swatch);
+                        });
+                        actualizarPasoActivo(1);
+                        actualizarVistaPreviaYPrecios();
+                    });
+                });
+
+                ["selectFormaPersonalizar", "selectTamanoPersonalizar", "selectAcabadoPersonalizar", "inputCantidadPersonalizar", "inputUsoPersonalizar"].forEach((id) => {
+                    const el = document.getElementById(id);
+                    el?.addEventListener("input", actualizarVistaPreviaYPrecios);
+                    el?.addEventListener("change", actualizarVistaPreviaYPrecios);
+                });
+
+                document.querySelector("#barraPasosPersonalizar button[data-paso='2']")?.addEventListener("click", function () {
+                    actualizarPasoActivo(2);
+                    document.getElementById("columnaResumenPersonalizar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                });
+
+                const form = document.getElementById("formPersonalizacion");
+                form?.addEventListener("submit", function (e) {
+                    e.preventDefault();
+
+                    const correo = (document.getElementById("inputContactoPersonalizar")?.value || "").trim();
+                    const nombreCliente = (document.getElementById("inputNombrePersonalizar")?.value || "").trim();
+                    const notas = (document.getElementById("inputNotasPersonalizar")?.value || "").trim();
+
+                    if (!correo || !nombreCliente) return;
+
+                    const cfg = obtenerConfiguracion();
+                    const imgSrc = document.getElementById("imagenVistaPreviaPersonalizar")?.getAttribute("src") || "assets/personalizaciones.png";
+                    const descripcionItem = `${cfg.pieza} personalizado (${cfg.forma}, ${cfg.tamano}, ${cfg.esmalte}, ${cfg.acabado})`;
+
+                    let pedido = [];
+                    try {
+                        pedido = JSON.parse(localStorage.getItem("pedido_colores_creaciones") || "[]");
+                        if (!Array.isArray(pedido)) pedido = [];
+                    } catch (err) {
+                        pedido = [];
+                    }
+
+                    pedido.push({
+                        nombre: descripcionItem,
+                        precio: cfg.unitario,
+                        cantidad: cfg.cantidad,
+                        imagen: imgSrc,
+                        personalizado: {
+                            cliente: nombreCliente,
+                            correo: correo,
+                            uso: cfg.uso,
+                            notas: notas
+                        }
+                    });
+
+                    localStorage.setItem("pedido_colores_creaciones", JSON.stringify(pedido));
+                    localStorage.setItem("ultimo_pedido_personalizado", JSON.stringify({
+                        ...cfg,
+                        cliente: nombreCliente,
+                        correo,
+                        notas
+                    }));
+
+                    actualizarContadorPedido();
+                    actualizarPasoActivo(2);
+
+                    const aviso = document.getElementById("avisoPersonalizar");
+                    if (aviso) {
+                        aviso.innerHTML = `
+                            <div class="alert alert-success alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
+                                ¡Listo, <strong>${nombreCliente}</strong>! Se añadieron <strong>${cfg.cantidad}</strong> unidad(es) de <strong>${descripcionItem}</strong> (<strong>S/ ${cfg.total.toFixed(2)}</strong>) a tu pedido.
+                                <a href="resumen.html" class="alert-link ms-1">Ir al resumen de pedido &rarr;</a>
+                                <button type="button" class="btn-close btn-sm p-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            </div>
+                        `;
+                    }
+
+                    form.reset();
+                    actualizarVistaPreviaYPrecios();
+                });
+            });
+        })();
     </script>
     <script src="js/accesibilidad-compartida.js"></script>
 </body>
